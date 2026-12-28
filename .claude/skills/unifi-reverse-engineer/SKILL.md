@@ -27,8 +27,9 @@ Run commands from the repo root with `.venv/bin/python`. Credentials: `.env` or 
    - What does it look like when nothing is happening?
    - Is it per device? Are counters totals or per window? Is direction from the client's or console's side?
 
-   For calls, note the times of joining, muting, camera off and leaving, and compare with the same app
-   idle in the background.
+   For app activity, compare each app in real use with the same app idle in the background, and try
+   different kinds of app: a call (joining, muting, camera off, leaving), video streaming, a game.
+   Keep app-specific meaning such as "in a meeting" out of the integration; that belongs in Home Assistant.
 5. **Set `needs`** to only the fields the code reads.
 6. **Record it:** `scripts/probe.py learn NAME`. Review `contracts/NAME.json`: it should hold field names
    and types only. If a key is really data (a hostname, an SSID), add a pattern to `_DYNAMIC_KEYS` in

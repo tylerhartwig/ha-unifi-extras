@@ -5,7 +5,7 @@
   probe.py capture [NAME...]    save raw responses to captures/ (private)
   probe.py learn NAME...        save response shapes to contracts/ (no values)
   probe.py check                compare the live console with contracts/
-  probe.py watch [-i 15]        record during a call, to measure delay and signal
+  probe.py watch [-i 15]        record while using an app, to measure delay and signal
   probe.py har FILE             list endpoints in a browser HAR we don't know yet
 
 check exits 0 = OK, 1 = broken, 2 = inconclusive (no contract, or no data),
@@ -144,7 +144,7 @@ async def check(client: UnifiClient) -> int:
 
 
 async def watch(client: UnifiClient, interval: int) -> int:
-    """Log every endpoint; analyse the file afterwards against when the call started."""
+    """Log every endpoint; analyse the file afterwards against when the app was used."""
     CAPTURES.mkdir(exist_ok=True)
     file = CAPTURES / f"watch-{datetime.now():%Y%m%d-%H%M%S}.jsonl"
     names = [n for n in ENDPOINTS if n != "sysinfo"]

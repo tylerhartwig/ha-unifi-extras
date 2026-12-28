@@ -11,7 +11,15 @@ undocumented, so its real behaviour is measured before entities are built.
 
 | Feature | What it does | Endpoints | Status |
 |---|---|---|---|
-| Call detection | Zoom, Teams, Meet and similar calls on any device at home, with nothing installed on it | `clients`, `app_usage`, `client_dpi`, `flows` | measuring |
+| App activity | Which apps are actively used on which device (Zoom, Netflix, a game, ...), with nothing installed on the device | `clients`, `app_usage`, `client_dpi`, `flows` | measuring |
+
+### App activity
+
+- The integration reports activity per device and app. What it means ("in a meeting",
+  "watching TV") is decided in Home Assistant, with template sensors or automations.
+- *Active* must mean real use, not an app idling in the background. How to tell them
+  apart is what is being measured now.
+- Devices and apps are opt-in: nothing is reported for a device or app you didn't select.
 
 Each feature should use only the endpoints it needs, so an upgrade that breaks one
 endpoint makes only that feature unavailable.

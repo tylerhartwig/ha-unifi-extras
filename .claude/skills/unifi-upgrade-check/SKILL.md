@@ -10,11 +10,12 @@ description: Confirm the undocumented UniFi endpoints still work after a console
    - **OK (0):** needed fields are present with the same types. Notes about other fields are harmless.
    - **BROKEN (1):** an endpoint is gone, or a needed field is missing or changed type.
    - **INCONCLUSIVE (2):** no contract, or an empty list. This is not a pass. Repeat it when there
-     is data to see (for example, during a call for call data).
+     is data to see (for app activity, while a known app is in use).
    - **Error (3):** login, certificate or network problem. A changed certificate can be a normal part of
      an upgrade, but ask the user to confirm it before pinning the new one (`probe.py pin`).
 3. **Matching fields don't prove matching meaning.** Units, delay or app names can change silently.
-   After a major upgrade, also try each feature in the README's table for real, such as a test call.
+   After a major upgrade, also try each feature in the README's table for real, such as
+   starting a known app and seeing it reported.
 4. If broken, use the README's feature table to see what is affected, then use the `unifi-reverse-engineer` skill to find the replacement. Don't run `learn` just to make
    the check pass: fix the code first, then learn, then run the full tests.
 5. If all is well on the new version, run `learn` for each contract to record it, and review the diff.
