@@ -1,0 +1,704 @@
+{
+ "version": "11.1.65",
+ "shape": {
+  ".": [
+   "object"
+  ],
+  "dashboard_meta": [
+   "object"
+  ],
+  "dashboard_meta.end_timestamp": [
+   "number"
+  ],
+  "dashboard_meta.layout": [
+   "string"
+  ],
+  "dashboard_meta.start_timestamp": [
+   "number"
+  ],
+  "dashboard_meta.widgets": [
+   "array"
+  ],
+  "dashboard_meta.widgets[]": [
+   "string"
+  ],
+  "internet": [
+   "object"
+  ],
+  "internet.downtime_history": [
+   "array"
+  ],
+  "internet.downtime_history[]": [
+   "object"
+  ],
+  "internet.downtime_history[].downtime_in_seconds": [
+   "number"
+  ],
+  "internet.downtime_history[].id": [
+   "string"
+  ],
+  "internet.downtime_history[].timestamp": [
+   "number"
+  ],
+  "internet.downtime_history[].wan_network_group": [
+   "string"
+  ],
+  "internet.health_history": [
+   "array"
+  ],
+  "internet.health_history[]": [
+   "object"
+  ],
+  "internet.health_history[].failover_wan_active": [
+   "bool"
+  ],
+  "internet.health_history[].high_latency": [
+   "bool"
+  ],
+  "internet.health_history[].packet_loss": [
+   "bool"
+  ],
+  "internet.health_history[].timestamp": [
+   "number"
+  ],
+  "internet.health_history[].wan2_failover_active": [
+   "bool"
+  ],
+  "internet.health_history[].wan_downtime": [
+   "bool"
+  ],
+  "internet.monitors": [
+   "array"
+  ],
+  "internet.monitors[]": [
+   "object"
+  ],
+  "internet.monitors[].service_latencies": [
+   "array"
+  ],
+  "internet.monitors[].service_latencies[]": [
+   "object"
+  ],
+  "internet.monitors[].service_latencies[].latency": [
+   "number"
+  ],
+  "internet.monitors[].service_latencies[].service_name": [
+   "string"
+  ],
+  "internet.monitors[].wan_networkgroup": [
+   "string"
+  ],
+  "internet.speed_test": [
+   "object"
+  ],
+  "isp_metrics": [
+   "object"
+  ],
+  "isp_metrics.no_stats_reason": [
+   "string"
+  ],
+  "most_active_aps": [
+   "object"
+  ],
+  "most_active_aps.total_bytes": [
+   "number"
+  ],
+  "most_active_clients": [
+   "object"
+  ],
+  "most_active_clients.total_bytes": [
+   "number"
+  ],
+  "most_active_clients.usage_by_client": [
+   "array"
+  ],
+  "most_active_clients.usage_by_client[]": [
+   "object"
+  ],
+  "most_active_clients.usage_by_client[].display_name": [
+   "string"
+  ],
+  "most_active_clients.usage_by_client[].fingerprint": [
+   "object"
+  ],
+  "most_active_clients.usage_by_client[].fingerprint.computed_dev_id": [
+   "number"
+  ],
+  "most_active_clients.usage_by_client[].fingerprint.computed_engine": [
+   "number"
+  ],
+  "most_active_clients.usage_by_client[].fingerprint.confidence": [
+   "number"
+  ],
+  "most_active_clients.usage_by_client[].fingerprint.dev_cat": [
+   "number"
+  ],
+  "most_active_clients.usage_by_client[].fingerprint.dev_family": [
+   "number"
+  ],
+  "most_active_clients.usage_by_client[].fingerprint.dev_id": [
+   "number"
+  ],
+  "most_active_clients.usage_by_client[].fingerprint.dev_vendor": [
+   "number"
+  ],
+  "most_active_clients.usage_by_client[].fingerprint.has_override": [
+   "bool"
+  ],
+  "most_active_clients.usage_by_client[].fingerprint.os_name": [
+   "number"
+  ],
+  "most_active_clients.usage_by_client[].hostname": [
+   "string"
+  ],
+  "most_active_clients.usage_by_client[].is_wired": [
+   "bool"
+  ],
+  "most_active_clients.usage_by_client[].mac": [
+   "string"
+  ],
+  "most_active_clients.usage_by_client[].oui": [
+   "string"
+  ],
+  "most_active_clients.usage_by_client[].received_bytes": [
+   "number"
+  ],
+  "most_active_clients.usage_by_client[].satisfaction": [
+   "number"
+  ],
+  "most_active_clients.usage_by_client[].total_bytes": [
+   "number"
+  ],
+  "most_active_clients.usage_by_client[].transmitted_bytes": [
+   "number"
+  ],
+  "radio_activity": [
+   "object"
+  ],
+  "radio_activity.access_points": [
+   "array"
+  ],
+  "radio_activity.access_points[]": [
+   "object"
+  ],
+  "radio_activity.access_points[].mac": [
+   "string"
+  ],
+  "radio_activity.access_points[].model": [
+   "string"
+  ],
+  "radio_activity.access_points[].name": [
+   "string"
+  ],
+  "radio_activity.activity_by_radio": [
+   "object"
+  ],
+  "radio_activity.activity_by_radio.6e": [
+   "object"
+  ],
+  "radio_activity.activity_by_radio.6e.history": [
+   "array"
+  ],
+  "radio_activity.activity_by_radio.6e.history[]": [
+   "object"
+  ],
+  "radio_activity.activity_by_radio.6e.history[].avg_interf_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.6e.history[].avg_self_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.6e.history[].avg_total_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.6e.history[].mcast_bcast_rx_packets": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.6e.history[].mcast_bcast_tx_packets": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.6e.history[].timestamp": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.6e.summary": [
+   "object"
+  ],
+  "radio_activity.activity_by_radio.6e.summary.avg_interf_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.6e.summary.avg_self_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.6e.summary.avg_total_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.6e.summary.mcast_bcast_rx_packets": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.6e.summary.mcast_bcast_tx_packets": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.na": [
+   "object"
+  ],
+  "radio_activity.activity_by_radio.na.history": [
+   "array"
+  ],
+  "radio_activity.activity_by_radio.na.history[]": [
+   "object"
+  ],
+  "radio_activity.activity_by_radio.na.history[].avg_interf_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.na.history[].avg_self_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.na.history[].avg_total_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.na.history[].mcast_bcast_rx_packets": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.na.history[].mcast_bcast_rx_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.na.history[].mcast_bcast_total_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.na.history[].mcast_bcast_tx_packets": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.na.history[].mcast_bcast_tx_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.na.history[].timestamp": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.na.summary": [
+   "object"
+  ],
+  "radio_activity.activity_by_radio.na.summary.avg_interf_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.na.summary.avg_self_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.na.summary.avg_total_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.na.summary.mcast_bcast_rx_packets": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.na.summary.mcast_bcast_rx_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.na.summary.mcast_bcast_total_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.na.summary.mcast_bcast_tx_packets": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.na.summary.mcast_bcast_tx_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.ng": [
+   "object"
+  ],
+  "radio_activity.activity_by_radio.ng.history": [
+   "array"
+  ],
+  "radio_activity.activity_by_radio.ng.history[]": [
+   "object"
+  ],
+  "radio_activity.activity_by_radio.ng.history[].avg_interf_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.ng.history[].avg_self_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.ng.history[].avg_total_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.ng.history[].mcast_bcast_rx_packets": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.ng.history[].mcast_bcast_rx_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.ng.history[].mcast_bcast_total_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.ng.history[].mcast_bcast_tx_packets": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.ng.history[].mcast_bcast_tx_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.ng.history[].timestamp": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.ng.summary": [
+   "object"
+  ],
+  "radio_activity.activity_by_radio.ng.summary.avg_interf_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.ng.summary.avg_self_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.ng.summary.avg_total_cu_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.ng.summary.mcast_bcast_rx_packets": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.ng.summary.mcast_bcast_rx_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.ng.summary.mcast_bcast_total_pct": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.ng.summary.mcast_bcast_tx_packets": [
+   "number"
+  ],
+  "radio_activity.activity_by_radio.ng.summary.mcast_bcast_tx_pct": [
+   "number"
+  ],
+  "radio_activity.radio_bands": [
+   "array"
+  ],
+  "radio_activity.radio_bands[]": [
+   "string"
+  ],
+  "radio_activity.total_activity": [
+   "object"
+  ],
+  "radio_activity.total_activity.history": [
+   "array"
+  ],
+  "radio_activity.total_activity.history[]": [
+   "object"
+  ],
+  "radio_activity.total_activity.history[].avg_interf_cu_pct": [
+   "number"
+  ],
+  "radio_activity.total_activity.history[].avg_self_cu_pct": [
+   "number"
+  ],
+  "radio_activity.total_activity.history[].avg_total_cu_pct": [
+   "number"
+  ],
+  "radio_activity.total_activity.history[].mcast_bcast_rx_packets": [
+   "number"
+  ],
+  "radio_activity.total_activity.history[].mcast_bcast_rx_pct": [
+   "number"
+  ],
+  "radio_activity.total_activity.history[].mcast_bcast_total_pct": [
+   "number"
+  ],
+  "radio_activity.total_activity.history[].mcast_bcast_tx_packets": [
+   "number"
+  ],
+  "radio_activity.total_activity.history[].mcast_bcast_tx_pct": [
+   "number"
+  ],
+  "radio_activity.total_activity.history[].timestamp": [
+   "number"
+  ],
+  "radio_activity.total_activity.summary": [
+   "object"
+  ],
+  "radio_activity.total_activity.summary.avg_interf_cu_pct": [
+   "number"
+  ],
+  "radio_activity.total_activity.summary.avg_self_cu_pct": [
+   "number"
+  ],
+  "radio_activity.total_activity.summary.avg_total_cu_pct": [
+   "number"
+  ],
+  "radio_activity.total_activity.summary.mcast_bcast_rx_packets": [
+   "number"
+  ],
+  "radio_activity.total_activity.summary.mcast_bcast_rx_pct": [
+   "number"
+  ],
+  "radio_activity.total_activity.summary.mcast_bcast_total_pct": [
+   "number"
+  ],
+  "radio_activity.total_activity.summary.mcast_bcast_tx_packets": [
+   "number"
+  ],
+  "radio_activity.total_activity.summary.mcast_bcast_tx_pct": [
+   "number"
+  ],
+  "traffic_identification": [
+   "object"
+  ],
+  "traffic_identification.rx_bytes": [
+   "number"
+  ],
+  "traffic_identification.tx_bytes": [
+   "number"
+  ],
+  "traffic_identification.usage_by_app": [
+   "array"
+  ],
+  "traffic_identification.usage_by_app[]": [
+   "object"
+  ],
+  "traffic_identification.usage_by_app[].application": [
+   "number"
+  ],
+  "traffic_identification.usage_by_app[].bytes_received": [
+   "number"
+  ],
+  "traffic_identification.usage_by_app[].bytes_transmitted": [
+   "number"
+  ],
+  "traffic_identification.usage_by_app[].category": [
+   "number"
+  ],
+  "traffic_identification.usage_by_app[].total_bytes": [
+   "number"
+  ],
+  "upgradable_device_count": [
+   "object"
+  ],
+  "upgradable_device_count.device_count": [
+   "number"
+  ],
+  "wan_activity": [
+   "object"
+  ],
+  "wan_activity.activity_by_network_group": [
+   "object"
+  ],
+  "wan_activity.activity_by_network_group.WAN": [
+   "object"
+  ],
+  "wan_activity.activity_by_network_group.WAN.history": [
+   "array"
+  ],
+  "wan_activity.activity_by_network_group.WAN.history[]": [
+   "object"
+  ],
+  "wan_activity.activity_by_network_group.WAN.history[].avg_latency_ms": [
+   "number"
+  ],
+  "wan_activity.activity_by_network_group.WAN.history[].avg_packet_loss_pct": [
+   "number"
+  ],
+  "wan_activity.activity_by_network_group.WAN.history[].avg_rx_rate_bps": [
+   "number"
+  ],
+  "wan_activity.activity_by_network_group.WAN.history[].avg_tx_rate_bps": [
+   "number"
+  ],
+  "wan_activity.activity_by_network_group.WAN.history[].max_latency_ms": [
+   "number"
+  ],
+  "wan_activity.activity_by_network_group.WAN.history[].max_rx_rate_bps": [
+   "number"
+  ],
+  "wan_activity.activity_by_network_group.WAN.history[].max_tx_rate_bps": [
+   "number"
+  ],
+  "wan_activity.activity_by_network_group.WAN.history[].min_latency_ms": [
+   "number"
+  ],
+  "wan_activity.activity_by_network_group.WAN.history[].timestamp": [
+   "number"
+  ],
+  "wan_activity.activity_by_network_group.WAN.summary": [
+   "object"
+  ],
+  "wan_activity.activity_by_network_group.WAN.summary.has_lte_mbb_stats": [
+   "bool"
+  ],
+  "wan_activity.activity_by_network_group.WAN.summary.has_nr_mbb_stats": [
+   "bool"
+  ],
+  "wan_activity.activity_by_network_group.WAN.summary.rx_bytes": [
+   "number"
+  ],
+  "wan_activity.activity_by_network_group.WAN.summary.tx_bytes": [
+   "number"
+  ],
+  "wan_activity.network_groups": [
+   "array"
+  ],
+  "wan_activity.network_groups[]": [
+   "object"
+  ],
+  "wan_activity.network_groups[].has_lte_mbb_stats": [
+   "bool"
+  ],
+  "wan_activity.network_groups[].has_nr_mbb_stats": [
+   "bool"
+  ],
+  "wan_activity.network_groups[].isp_asn": [
+   "array"
+  ],
+  "wan_activity.network_groups[].isp_asn[]": [
+   "number"
+  ],
+  "wan_activity.network_groups[].isp_name": [
+   "array"
+  ],
+  "wan_activity.network_groups[].isp_name[]": [
+   "string"
+  ],
+  "wan_activity.network_groups[].name": [
+   "string"
+  ],
+  "wan_activity.total_activity": [
+   "object"
+  ],
+  "wan_activity.total_activity.history": [
+   "array"
+  ],
+  "wan_activity.total_activity.history[]": [
+   "object"
+  ],
+  "wan_activity.total_activity.history[].avg_latency_ms": [
+   "number"
+  ],
+  "wan_activity.total_activity.history[].avg_packet_loss_pct": [
+   "number"
+  ],
+  "wan_activity.total_activity.history[].avg_rx_rate_bps": [
+   "number"
+  ],
+  "wan_activity.total_activity.history[].avg_tx_rate_bps": [
+   "number"
+  ],
+  "wan_activity.total_activity.history[].client_count": [
+   "number"
+  ],
+  "wan_activity.total_activity.history[].max_latency_ms": [
+   "number"
+  ],
+  "wan_activity.total_activity.history[].max_rx_rate_bps": [
+   "number"
+  ],
+  "wan_activity.total_activity.history[].max_tx_rate_bps": [
+   "number"
+  ],
+  "wan_activity.total_activity.history[].min_latency_ms": [
+   "number"
+  ],
+  "wan_activity.total_activity.history[].timestamp": [
+   "number"
+  ],
+  "wan_activity.total_activity.summary": [
+   "object"
+  ],
+  "wan_activity.total_activity.summary.has_lte_mbb_stats": [
+   "bool"
+  ],
+  "wan_activity.total_activity.summary.has_nr_mbb_stats": [
+   "bool"
+  ],
+  "wan_activity.total_activity.summary.rx_bytes": [
+   "number"
+  ],
+  "wan_activity.total_activity.summary.tx_bytes": [
+   "number"
+  ],
+  "wan_routability_info": [
+   "array"
+  ],
+  "wan_routability_info[]": [
+   "object"
+  ],
+  "wan_routability_info[].double_nat_type": [
+   "string"
+  ],
+  "wan_routability_info[].ipv6_detection": [
+   "object"
+  ],
+  "wan_routability_info[].ipv6_detection.detected": [
+   "bool"
+  ],
+  "wan_routability_info[].ipv6_detection.enabled": [
+   "bool"
+  ],
+  "wan_routability_info[].ipv6_detection.method": [
+   "string"
+  ],
+  "wan_routability_info[].isp_asn": [
+   "number"
+  ],
+  "wan_routability_info[].isp_name": [
+   "string"
+  ],
+  "wan_routability_info[].network_group": [
+   "string"
+  ],
+  "wan_routability_info[].network_id": [
+   "string"
+  ],
+  "wifi_channels": [
+   "object"
+  ],
+  "wifi_channels.radio_channels": [
+   "array"
+  ],
+  "wifi_channels.radio_channels[]": [
+   "object"
+  ],
+  "wifi_channels.radio_channels[].active_channels": [
+   "array"
+  ],
+  "wifi_channels.radio_channels[].active_channels[]": [
+   "object"
+  ],
+  "wifi_channels.radio_channels[].active_channels[].ap_count": [
+   "number"
+  ],
+  "wifi_channels.radio_channels[].active_channels[].channel": [
+   "number"
+  ],
+  "wifi_channels.radio_channels[].active_channels[].client_count": [
+   "number"
+  ],
+  "wifi_channels.radio_channels[].available_channels": [
+   "array"
+  ],
+  "wifi_channels.radio_channels[].available_channels[]": [
+   "number"
+  ],
+  "wifi_channels.radio_channels[].radio": [
+   "string"
+  ],
+  "wifi_technology": [
+   "object"
+  ],
+  "wifi_technology.summary": [
+   "array"
+  ],
+  "wifi_technology.summary[]": [
+   "object"
+  ],
+  "wifi_technology.summary[].num_sta": [
+   "number"
+  ],
+  "wifi_technology.summary[].radio": [
+   "string"
+  ],
+  "wifi_technology.summary[].rx_bytes": [
+   "number"
+  ],
+  "wifi_technology.summary[].satisfaction": [
+   "number"
+  ],
+  "wifi_technology.summary[].standard": [
+   "string"
+  ],
+  "wifi_technology.summary[].tx_bytes": [
+   "number"
+  ]
+ }
+}

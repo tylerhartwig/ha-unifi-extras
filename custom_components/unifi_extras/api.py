@@ -86,11 +86,14 @@ class UnifiClient:
             raise UnifiError(f"Login: HTTP {status}")
         self._logged_in = True
 
-    async def fetch(self, name: str, window_s: int = 3600) -> Any:
-        """Fetch a registered endpoint, logging in again once if the session expired."""
+    async def fetch(self, name: str, window_s: int = 3600, start_ms: int | None = None) -> Any:
+        """Fetch a registered endpoint, logging in again once if the session expired.
+
+        A fixed start_ms turns windowed totals into counters that only grow.
+        """
         endpoint = ENDPOINTS[name]
         end = int(time.time() * 1000)
-        start = end - window_s * 1000
+        start = end - window_s * 1000 if start_ms is None else start_ms
         kwargs: dict[str, Any] = {}
         if endpoint.params:
             kwargs["params"] = endpoint.params(start, end)

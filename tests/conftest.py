@@ -13,7 +13,7 @@ class FakeConsole:
         self.session = ""
         self.requests: list[tuple[str, str]] = []
         self.missing: set[str] = set()
-        self.clients = [{"mac": "02:00:00:00:00:01", "hostname": "laptop", "tx_bytes": 1}]
+        self.clients = [{"mac": "02:00:00:00:00:01", "hostname": "laptop", "satisfaction": 98, "signal": -50}]
 
     async def handle(self, request: web.Request) -> web.Response:
         self.requests.append((request.method, request.path))

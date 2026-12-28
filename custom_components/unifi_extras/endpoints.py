@@ -22,6 +22,22 @@ class Endpoint:
     needs: tuple[str, ...] = ()
 
 
+def _window(start: int, end: int) -> dict[str, str]:
+    return {"start": str(start), "end": str(end)}
+
+
+def _search(size: int) -> Callable[[int, int], dict]:
+    return lambda start, end: {
+        "timestampFrom": start,
+        "timestampTo": end,
+        "pageNumber": 0,
+        "pageSize": size,
+    }
+
+
+_USAGE = "client_usage_by_app[].usage_by_app[]"
+_WAN = "wan_activity.total_activity.history[]"
+
 ENDPOINTS: dict[str, Endpoint] = {
     e.name: e
     for e in (
@@ -33,41 +49,78 @@ ENDPOINTS: dict[str, Endpoint] = {
             needs=("data[].version",),
         ),
         Endpoint(
-            "clients",
-            "GET",
-            "/api/s/{site}/stat/sta",
-            "Connected clients and their byte counters",
-            needs=("data[].mac",),
-        ),
-        Endpoint(
             "app_usage",
             "GET",
             "/v2/api/site/{site}/traffic",
-            "Bytes by app in a time window",
-            params=lambda start, end: {
-                "start": str(start),
-                "end": str(end),
-                "includeUnidentified": "true",
-            },
+            "Bytes by device and app in a time window",
+            params=lambda start, end: {**_window(start, end), "includeUnidentified": "true"},
+            needs=(
+                "client_usage_by_app[].client.mac",
+                f"{_USAGE}.application",
+                f"{_USAGE}.category",
+                f"{_USAGE}.bytes_received",
+                f"{_USAGE}.bytes_transmitted",
+            ),
         ),
         Endpoint(
-            "client_dpi",
-            "POST",
-            "/api/s/{site}/stat/stadpi",
-            "Older per-client app counters",
-            body=lambda start, end: {"type": "by_app"},
+            "clients",
+            "GET",
+            "/api/s/{site}/stat/sta",
+            "Connected clients: Wi-Fi experience, signal, retries",
+            needs=("data[].mac", "data[].satisfaction", "data[].signal"),
         ),
         Endpoint(
-            "flows",
+            "health",
+            "GET",
+            "/api/s/{site}/stat/health",
+            "Internet latency, availability per monitor, VPN users",
+            needs=(
+                "data[].subsystem",
+                "data[].uptime_stats.WAN.availability",
+                "data[].uptime_stats.WAN.latency_average",
+                "data[].remote_user_num_active",
+            ),
+        ),
+        Endpoint(
+            "dashboard",
+            "GET",
+            "/v2/api/site/{site}/aggregated-dashboard",
+            "Packet loss, peak latency, Wi-Fi airtime and interference",
+            params=_window,
+            needs=(
+                f"{_WAN}.avg_packet_loss_pct",
+                f"{_WAN}.max_latency_ms",
+                "radio_activity.activity_by_radio.ng.summary.avg_total_cu_pct",
+                "radio_activity.activity_by_radio.ng.summary.avg_interf_cu_pct",
+            ),
+        ),
+        Endpoint(
+            "blocked_flows",
             "POST",
             "/v2/api/site/{site}/traffic-flows",
-            "Flow log search; reported to list completed flows only",
-            body=lambda start, end: {
-                "timestampFrom": start,
-                "timestampTo": end,
-                "pageNumber": 0,
-                "pageSize": 100,
-            },
+            "Connections the firewall blocked (allowed ones aren't logged here)",
+            body=_search(100),
+            needs=(
+                "total_element_count",
+                "data[].action",
+                "data[].risk",
+                "data[].policies[].name",
+            ),
+        ),
+        Endpoint(
+            "system_log",
+            "POST",
+            "/v2/api/site/{site}/system-log/all",
+            "Console events: admin logins, VPN and client connections, updates",
+            body=_search(100),
+            needs=("data[].event", "data[].category", "data[].severity", "data[].timestamp"),
+        ),
+        Endpoint(
+            "warnings",
+            "GET",
+            "/v2/api/site/{site}/warnings",
+            "Rogue DHCP servers and rogue clients",
+            needs=("rogue_dhcps", "rogue_clients"),
         ),
     )
 }

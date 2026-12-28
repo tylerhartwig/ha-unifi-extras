@@ -23,7 +23,7 @@ async def test_logs_in_again_when_the_session_expires(client, console):
 
 
 async def test_post_searches_send_the_csrf_token(client):
-    assert await client.fetch("flows") == {"data": []}
+    assert await client.fetch("blocked_flows") == {"data": []}
 
 
 async def test_wrong_password_is_an_auth_error(console):

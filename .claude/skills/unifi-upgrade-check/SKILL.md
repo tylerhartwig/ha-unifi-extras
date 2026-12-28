@@ -18,4 +18,5 @@ description: Confirm the undocumented UniFi endpoints still work after a console
    starting a known app and seeing it reported.
 4. If broken, use the README's feature table to see what is affected, then use the `unifi-reverse-engineer` skill to find the replacement. Don't run `learn` just to make
    the check pass: fix the code first, then learn, then run the full tests.
-5. If all is well on the new version, run `learn` for each contract to record it, and review the diff.
+5. Refresh app names: `scripts/ui_code.py fetch`, then `scripts/ui_code.py apps`. It reports what changed.
+6. If all is well on the new version, run `learn` for each contract to record it, and review the diff.

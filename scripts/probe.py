@@ -4,7 +4,7 @@
   probe.py pin                  print the console's certificate fingerprint
   probe.py capture [NAME...]    save raw responses to captures/ (private)
   probe.py learn NAME...        save response shapes to contracts/ (no values)
-  probe.py check                compare the live console with contracts/
+  probe.py check [-v]           compare the live console with contracts/
   probe.py watch [-i 15]        record while using an app, to measure delay and signal
   probe.py har FILE             list endpoints in a browser HAR we don't know yet
 
@@ -24,6 +24,7 @@ from pathlib import Path
 import re
 import ssl
 import sys
+import time
 from urllib.parse import urlsplit
 
 import aiohttp
@@ -117,7 +118,7 @@ async def learn(client: UnifiClient, names: list[str]) -> int:
     return 0
 
 
-async def check(client: UnifiClient) -> int:
+async def check(client: UnifiClient, verbose: bool = False) -> int:
     version = version_of(await client.fetch("sysinfo"))
     print(f"UniFi Network {version}")
     files = sorted(CONTRACTS.glob("*.json"))
@@ -138,7 +139,9 @@ async def check(client: UnifiClient) -> int:
         print(f"{drift.status:<13} {file.stem} (saved on {known['version']})")
         for line in drift.broken + drift.unknown:
             print(f"    ! {line}")
-        for line in drift.notes:
+        if drift.notes and not verbose:
+            print(f"    - {len(drift.notes)} other differences (-v lists them)")
+        for line in drift.notes if verbose else ():
             print(f"    - {line}")
     return 1 if "BROKEN" in results else 2 if "INCONCLUSIVE" in results else 0
 
@@ -149,13 +152,14 @@ async def watch(client: UnifiClient, interval: int) -> int:
     file = CAPTURES / f"watch-{datetime.now():%Y%m%d-%H%M%S}.jsonl"
     names = [n for n in ENDPOINTS if n != "sysinfo"]
     last: dict[str, str] = {}
+    start = int(time.time() * 1000) - 900_000
     print(f"Recording to {file.relative_to(ROOT)}; Ctrl+C to stop")
     with file.open("a") as out:
         while True:
             changed = []
             for name in names:
                 try:
-                    data = await client.fetch(name, window_s=900)
+                    data = await client.fetch(name, start_ms=start)
                 except UnifiAuthError:
                     raise
                 except UnifiError as err:
@@ -196,7 +200,7 @@ async def run(args: argparse.Namespace, env: dict[str, str]) -> int:
         if args.command == "learn":
             return await learn(client, args.names)
         if args.command == "check":
-            return await check(client)
+            return await check(client, args.verbose)
         return await watch(client, args.interval)
 
 
@@ -206,7 +210,7 @@ def main() -> int:
     )
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("pin")
-    sub.add_parser("check")
+    sub.add_parser("check").add_argument("-v", "--verbose", action="store_true")
     sub.add_parser("capture").add_argument("names", nargs="*", metavar="NAME")
     sub.add_parser("learn").add_argument("names", nargs="+", metavar="NAME", choices=list(ENDPOINTS))
     sub.add_parser("watch").add_argument("-i", "--interval", type=int, default=15)

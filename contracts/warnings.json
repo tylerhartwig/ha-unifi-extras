@@ -1,0 +1,17 @@
+{
+ "version": "11.1.65",
+ "shape": {
+  ".": [
+   "object"
+  ],
+  "missing_windows_defender_firewall_rules": [
+   "array"
+  ],
+  "rogue_clients": [
+   "array"
+  ],
+  "rogue_dhcps": [
+   "array"
+  ]
+ }
+}
