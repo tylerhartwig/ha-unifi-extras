@@ -1,0 +1,125 @@
+{
+ ".": [
+  "object"
+ ],
+ "data": [
+  "array"
+ ],
+ "data[]": [
+  "object"
+ ],
+ "data[].category": [
+  "string"
+ ],
+ "data[].event": [
+  "string"
+ ],
+ "data[].id": [
+  "string"
+ ],
+ "data[].key": [
+  "string"
+ ],
+ "data[].message_raw": [
+  "string"
+ ],
+ "data[].parameters": [
+  "object"
+ ],
+ "data[].parameters.CLIENT": [
+  "object"
+ ],
+ "data[].parameters.CLIENT.id": [
+  "string"
+ ],
+ "data[].parameters.CLIENT.name": [
+  "string"
+ ],
+ "data[].parameters.CLIENT.not_actionable": [
+  "bool"
+ ],
+ "data[].parameters.CONSOLE_NAME": [
+  "object"
+ ],
+ "data[].parameters.CONSOLE_NAME.id": [
+  "string"
+ ],
+ "data[].parameters.CONSOLE_NAME.name": [
+  "string"
+ ],
+ "data[].parameters.IP": [
+  "object"
+ ],
+ "data[].parameters.IP.name": [
+  "string"
+ ],
+ "data[].parameters.NETWORK": [
+  "object"
+ ],
+ "data[].parameters.NETWORK.id": [
+  "string"
+ ],
+ "data[].parameters.NETWORK.name": [
+  "string"
+ ],
+ "data[].parameters.NETWORK.subnet": [
+  "string"
+ ],
+ "data[].parameters.NETWORK.vpn_type": [
+  "string"
+ ],
+ "data[].parameters.REMOTE_IP": [
+  "object"
+ ],
+ "data[].parameters.REMOTE_IP.name": [
+  "string"
+ ],
+ "data[].parameters.VPN_SERVER_ADDRESS": [
+  "object"
+ ],
+ "data[].parameters.VPN_SERVER_ADDRESS.name": [
+  "string"
+ ],
+ "data[].parameters.WAN_ID": [
+  "object"
+ ],
+ "data[].parameters.WAN_ID.id": [
+  "string"
+ ],
+ "data[].parameters.WAN_ID.name": [
+  "string"
+ ],
+ "data[].severity": [
+  "string"
+ ],
+ "data[].show_on_dashboard": [
+  "bool"
+ ],
+ "data[].status": [
+  "string"
+ ],
+ "data[].subcategory": [
+  "string"
+ ],
+ "data[].target": [
+  "string"
+ ],
+ "data[].timestamp": [
+  "number"
+ ],
+ "data[].title_raw": [
+  "string"
+ ],
+ "data[].type": [
+  "string"
+ ],
+ "page_number": [
+  "number"
+ ],
+ "total_element_count": [
+  "number"
+ ],
+ "total_page_count": [
+  "number"
+ ]
+}

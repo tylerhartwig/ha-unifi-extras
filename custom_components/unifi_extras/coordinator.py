@@ -13,7 +13,8 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import UnifiAuthError, UnifiError
-from .data import AppRate, Blocked, Dashboard, Health, Log, Warnings, WifiDevice
+from .check import ApiCheck
+from .data import AppRate, Blocked, Dashboard, Health, Log, Versions, Warnings, WifiDevice
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -53,9 +54,10 @@ class ExtrasCoordinator[T](DataUpdateCoordinator[T]):
 
 @dataclass(slots=True)
 class ExtrasData:
-    version: str
     app_names: dict[int, str]
     device_names: dict[str, str]  # by MAC, devices with any recent traffic
+    versions: ExtrasCoordinator[Versions]
+    check: ExtrasCoordinator[ApiCheck]
     apps: ExtrasCoordinator[dict[int, AppRate | None]] | None
     wifi: ExtrasCoordinator[dict[str, WifiDevice]] | None
     health: ExtrasCoordinator[Health]
@@ -67,6 +69,7 @@ class ExtrasData:
     @property
     def coordinators(self) -> list[ExtrasCoordinator]:
         every = (
+            self.check,
             self.apps,
             self.wifi,
             self.health,

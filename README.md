@@ -28,6 +28,8 @@ Then choose apps and devices under *Configure*.
 | Blocked connections; medium and high risk | Last hour. Attributes: policies, source regions. | 5 min |
 | Last admin login, last VPN connection | Time, with who and from where as attributes | 1 min |
 | Console events | Last 24 h, by category in attributes | 1 min |
+| UniFi Network version, UniFi OS version | The console's own software | 5 min |
+| API check | `ok`, `broken`, or `inconclusive` when something was empty. Attributes: what broke, and whether this version was tested. | 1 h, and after an update |
 | VPN users, rogue DHCP servers, rogue clients | Counts | 1 or 5 min |
 
 Average internet latency is left out because the official integration has it.
@@ -59,6 +61,19 @@ template:
   endpoint makes only that feature unavailable.
 - **No guessing.** When the console can't be read, sensors are unavailable, not zero.
 
+## UniFi versions
+
+Tested on UniFi Network **11.1.65**. Other versions may work: look at the *API check* sensor. If a console
+changes one endpoint, only the sensors using it become unavailable.
+
+One release supports several versions. `endpoints.py` can hold more than one entry per endpoint, each with the
+version it applies `since`. Older entries convert their response to the newest layout with `adapt`, so the
+rest of the code knows only one.
+
+**On another version?** Run `scripts/verify.py`, then `scripts/probe.py learn`, and open a pull request with the
+new `contracts/<version>/` folder. It holds field names and types only, but check it for anything private.
+If something broke, the `unifi-reverse-engineer` skill describes how to find the new form.
+
 ## Endpoints
 
 Observed on UniFi Network 11.1.65 (UDR7), December 2026.
@@ -73,6 +88,7 @@ Observed on UniFi Network 11.1.65 (UDR7), December 2026.
 | `admin_log`, `vpn_log`, `log_counts` | One log, filtered by `events`, newest first. This integration's own logins didn't appear in it. |
 | `warnings`, `sysinfo` | As named. |
 
+- **Logins:** the console refuses more (HTTP 429) after a few in quick succession.
 - **History:** the console keeps 5-minute data for 24 hours, hourly for 7 days and daily for 90 days.
 - **App ids:** `category << 16 | application`. `apps.json` maps them to names, taken from the console's web UI.
 - **An app being present doesn't mean it's in use.** Idle devices show small, regular traffic for some apps
@@ -82,8 +98,8 @@ Tried and not used: `app-traffic-rate` (5-minute steps, and its app filter was r
 `ports/port-anomalies`, `wan-slas` and the `history/timeline` endpoints (empty on this console). The documented
 app list (`integration/v1/dpi/applications`) rejects a user login; it probably needs an API key.
 
-`endpoints.py` lists every data request the client can make. `contracts/` holds the fields and types each
-one returned, without values.
+`endpoints.py` lists every data request the client can make. `contracts/<version>/` holds the fields and
+types each one returned, without values.
 
 ## Development
 
@@ -95,7 +111,7 @@ cp .env.example .env                       # local, view-only UniFi account
 .venv/bin/python -m pytest                 # fake console, nothing leaves this machine
 .venv/bin/python scripts/probe.py --help   # explore the real console, read-only
 .venv/bin/python scripts/ui_code.py --help # search the console's own web code
-.venv/bin/python -m pytest -m live -s      # is the real console unchanged, and does everything load?
+.venv/bin/python scripts/verify.py         # does the real console still match every assumption?
 ```
 
 Skills for Claude Code are in `.claude/skills/`: `unifi-reverse-engineer` and

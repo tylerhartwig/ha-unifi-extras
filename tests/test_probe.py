@@ -11,14 +11,14 @@ def dirs(tmp_path, monkeypatch):
 
 
 async def test_learn_then_check(client):
-    assert await probe.check(client) == 2  # nothing learned yet
+    assert await probe.check(client) == 0  # needed fields alone
     assert await probe.learn(client, ["clients"]) == 0
     assert await probe.check(client) == 0
 
 
 async def test_contract_contains_no_values(client, tmp_path):
     await probe.learn(client, ["clients"])
-    text = (tmp_path / "clients.json").read_text()
+    text = (tmp_path / "1.2.3" / "clients.json").read_text()
     assert "02:00" not in text and "laptop" not in text
 
 
@@ -38,7 +38,7 @@ async def test_check_is_inconclusive_without_data(client, console):
 async def test_learn_refuses_a_response_without_needed_fields(client, console, tmp_path):
     console.data["sta"] = {"data": []}
     assert await probe.learn(client, ["clients"]) == 1
-    assert not list(tmp_path.glob("*.json"))
+    assert not list(tmp_path.rglob("*.json"))
 
 
 def test_har_lists_only_unknown_paths_without_queries(tmp_path, capsys):
@@ -50,3 +50,10 @@ def test_har_lists_only_unknown_paths_without_queries(tmp_path, capsys):
     )
     probe.har(str(file))
     assert capsys.readouterr().out.split() == ["GET", "/proxy/network/v2/api/site/default/new"]
+
+
+@pytest.mark.parametrize(("version", "used"), [("2.5", "2.0"), ("2.10", "2.10"), ("1.0", "2.0")])
+def test_closest_baseline(tmp_path, version, used):
+    for name in ("2.0", "2.10"):
+        (tmp_path / name).mkdir()
+    assert probe.baseline_for(version).name == used

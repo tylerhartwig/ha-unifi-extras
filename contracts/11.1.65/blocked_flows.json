@@ -1,0 +1,215 @@
+{
+ ".": [
+  "object"
+ ],
+ "data": [
+  "array"
+ ],
+ "data[]": [
+  "object"
+ ],
+ "data[].action": [
+  "string"
+ ],
+ "data[].count": [
+  "number"
+ ],
+ "data[].destination": [
+  "object"
+ ],
+ "data[].destination.device_model": [
+  "string"
+ ],
+ "data[].destination.device_name": [
+  "string"
+ ],
+ "data[].destination.domains": [
+  "array"
+ ],
+ "data[].destination.domains[]": [
+  "string"
+ ],
+ "data[].destination.id": [
+  "string"
+ ],
+ "data[].destination.ip": [
+  "string"
+ ],
+ "data[].destination.mac": [
+  "string"
+ ],
+ "data[].destination.port": [
+  "number"
+ ],
+ "data[].destination.region": [
+  "string"
+ ],
+ "data[].destination.zone_id": [
+  "string"
+ ],
+ "data[].destination.zone_name": [
+  "string"
+ ],
+ "data[].direction": [
+  "string"
+ ],
+ "data[].duration_milliseconds": [
+  "number"
+ ],
+ "data[].flow_end_time": [
+  "number"
+ ],
+ "data[].flow_start_time": [
+  "number"
+ ],
+ "data[].id": [
+  "string"
+ ],
+ "data[].in": [
+  "object"
+ ],
+ "data[].in.network_id": [
+  "string"
+ ],
+ "data[].in.network_name": [
+  "string"
+ ],
+ "data[].next_ai": [
+  "array"
+ ],
+ "data[].out": [
+  "object"
+ ],
+ "data[].out.network_id": [
+  "string"
+ ],
+ "data[].out.network_name": [
+  "string"
+ ],
+ "data[].policies": [
+  "array"
+ ],
+ "data[].policies[]": [
+  "object"
+ ],
+ "data[].policies[].id": [
+  "string"
+ ],
+ "data[].policies[].internal_type": [
+  "string"
+ ],
+ "data[].policies[].name": [
+  "string"
+ ],
+ "data[].policies[].type": [
+  "string"
+ ],
+ "data[].protocol": [
+  "string"
+ ],
+ "data[].risk": [
+  "string"
+ ],
+ "data[].service": [
+  "string"
+ ],
+ "data[].source": [
+  "object"
+ ],
+ "data[].source.client_fingerprint": [
+  "object"
+ ],
+ "data[].source.client_fingerprint.computed_dev_id": [
+  "number"
+ ],
+ "data[].source.client_fingerprint.computed_engine": [
+  "number"
+ ],
+ "data[].source.client_fingerprint.confidence": [
+  "number"
+ ],
+ "data[].source.client_fingerprint.dev_cat": [
+  "number"
+ ],
+ "data[].source.client_fingerprint.dev_family": [
+  "number"
+ ],
+ "data[].source.client_fingerprint.dev_id": [
+  "number"
+ ],
+ "data[].source.client_fingerprint.dev_vendor": [
+  "number"
+ ],
+ "data[].source.client_fingerprint.has_override": [
+  "bool"
+ ],
+ "data[].source.client_fingerprint.os_name": [
+  "number"
+ ],
+ "data[].source.client_name": [
+  "string"
+ ],
+ "data[].source.client_oui": [
+  "string"
+ ],
+ "data[].source.host_name": [
+  "string"
+ ],
+ "data[].source.id": [
+  "string"
+ ],
+ "data[].source.ip": [
+  "string"
+ ],
+ "data[].source.mac": [
+  "string"
+ ],
+ "data[].source.network_id": [
+  "string"
+ ],
+ "data[].source.network_name": [
+  "string"
+ ],
+ "data[].source.port": [
+  "number"
+ ],
+ "data[].source.region": [
+  "string"
+ ],
+ "data[].source.subnet": [
+  "string"
+ ],
+ "data[].source.zone_id": [
+  "string"
+ ],
+ "data[].source.zone_name": [
+  "string"
+ ],
+ "data[].time": [
+  "number"
+ ],
+ "data[].traffic_data": [
+  "object"
+ ],
+ "data[].traffic_data.bytes_rx": [
+  "number"
+ ],
+ "data[].traffic_data.packets_rx": [
+  "number"
+ ],
+ "has_next": [
+  "bool"
+ ],
+ "or_more": [
+  "bool"
+ ],
+ "page_number": [
+  "number"
+ ],
+ "total_element_count": [
+  "number"
+ ],
+ "total_page_count": [
+  "number"
+ ]
+}

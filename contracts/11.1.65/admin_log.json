@@ -1,0 +1,113 @@
+{
+ ".": [
+  "object"
+ ],
+ "data": [
+  "array"
+ ],
+ "data[]": [
+  "object"
+ ],
+ "data[].category": [
+  "string"
+ ],
+ "data[].event": [
+  "string"
+ ],
+ "data[].id": [
+  "string"
+ ],
+ "data[].key": [
+  "string"
+ ],
+ "data[].message_raw": [
+  "string"
+ ],
+ "data[].parameters": [
+  "object"
+ ],
+ "data[].parameters.ADMIN": [
+  "object"
+ ],
+ "data[].parameters.ADMIN.id": [
+  "string"
+ ],
+ "data[].parameters.ADMIN.name": [
+  "string"
+ ],
+ "data[].parameters.ADMIN.not_actionable": [
+  "bool"
+ ],
+ "data[].parameters.ADMIN_ACTIVITY_ID": [
+  "object"
+ ],
+ "data[].parameters.ADMIN_ACTIVITY_ID.id": [
+  "string"
+ ],
+ "data[].parameters.CONSOLE_NAME": [
+  "object"
+ ],
+ "data[].parameters.CONSOLE_NAME.id": [
+  "string"
+ ],
+ "data[].parameters.CONSOLE_NAME.name": [
+  "string"
+ ],
+ "data[].parameters.IP": [
+  "object"
+ ],
+ "data[].parameters.IP.id": [
+  "string"
+ ],
+ "data[].parameters.IP.name": [
+  "string"
+ ],
+ "data[].parameters.IP.not_actionable": [
+  "bool"
+ ],
+ "data[].parameters.PLATFORM": [
+  "object"
+ ],
+ "data[].parameters.PLATFORM.id": [
+  "string"
+ ],
+ "data[].parameters.PLATFORM.name": [
+  "string"
+ ],
+ "data[].parameters.PLATFORM.not_actionable": [
+  "bool"
+ ],
+ "data[].severity": [
+  "string"
+ ],
+ "data[].show_on_dashboard": [
+  "bool"
+ ],
+ "data[].status": [
+  "string"
+ ],
+ "data[].subcategory": [
+  "string"
+ ],
+ "data[].target": [
+  "string"
+ ],
+ "data[].timestamp": [
+  "number"
+ ],
+ "data[].title_raw": [
+  "string"
+ ],
+ "data[].type": [
+  "string"
+ ],
+ "page_number": [
+  "number"
+ ],
+ "total_element_count": [
+  "number"
+ ],
+ "total_page_count": [
+  "number"
+ ]
+}

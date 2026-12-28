@@ -11,9 +11,10 @@ from urllib.parse import urlsplit
 
 import aiohttp
 
-from .endpoints import ENDPOINTS
+from .endpoints import ENDPOINTS, Endpoint, UnsupportedVersion, endpoint
 
 NETWORK = "/proxy/network"
+LOGIN_PAUSE_S = 120  # after the console says there were too many logins
 
 
 class UnifiError(Exception):
@@ -26,6 +27,10 @@ class UnifiAuthError(UnifiError):
 
 class UnifiCertificateError(UnifiError):
     """The certificate is neither publicly trusted nor the pinned one."""
+
+
+class UnifiUnsupportedError(UnifiError):
+    """This console's version is too old for what was asked."""
 
 
 class UnifiEndpointError(UnifiError):
@@ -70,8 +75,10 @@ class UnifiClient:
         )
         self._site = site
         self._csrf: str | None = None
+        self.version: str | None = None  # of UniFi Network, as last seen
         self._logged_in = False
         self._rejected = False
+        self._paused_until = 0.0
         self._logins = 0
         self._login_lock = asyncio.Lock()
 
@@ -105,7 +112,11 @@ class UnifiClient:
     async def login(self) -> None:
         if self._rejected:  # don't lock the account by repeating a bad login
             raise UnifiAuthError("The console rejected the login")
+        if time.monotonic() < self._paused_until:
+            raise UnifiError("Waiting: the console refused more logins for now")
         status, _ = await self._request("POST", "/api/auth/login", json=self._login_body)
+        if status == 429:
+            self._paused_until = time.monotonic() + LOGIN_PAUSE_S
         if status in (401, 403):
             self._rejected = True
             raise UnifiAuthError("The console rejected the login")
@@ -125,23 +136,52 @@ class UnifiClient:
 
         A fixed start_ms turns windowed totals into counters that only grow.
         """
-        endpoint = ENDPOINTS[name]
+        if name not in ENDPOINTS:
+            raise KeyError(name)
+        if name == "sysinfo":
+            return await self._sysinfo()
+        if self.version is None:
+            await self._sysinfo()
         end = int(time.time() * 1000)
         start = end - window_s * 1000 if start_ms is None else start_ms
+        try:
+            entry = endpoint(name, self.version)
+        except UnsupportedVersion as err:
+            raise UnifiUnsupportedError(str(err)) from err
+        return await self._send(entry, start, end)
+
+    async def _sysinfo(self) -> Any:
+        """This tells the version, so it has to work before the version is known."""
+        entries = ENDPOINTS["sysinfo"]
+        for entry in entries:
+            try:
+                data = await self._send(entry, 0, 0)
+            except UnifiEndpointError as err:
+                if entry is entries[-1] or err.status >= 500:
+                    raise
+            else:
+                try:
+                    self.version = data["data"][0]["version"]
+                except (KeyError, IndexError, TypeError) as err:
+                    raise UnifiError("The console didn't report its version") from err
+                return data
+        raise AssertionError("sysinfo has no entries")
+
+    async def _send(self, entry: Endpoint, start: int, end: int) -> Any:
         kwargs: dict[str, Any] = {}
-        if endpoint.params:
-            kwargs["params"] = endpoint.params(start, end)
-        if endpoint.body:
-            kwargs["json"] = endpoint.body(start, end)
-        path = NETWORK + endpoint.path.format(site=self._site)
+        if entry.params:
+            kwargs["params"] = entry.params(start, end)
+        if entry.body:
+            kwargs["json"] = entry.body(start, end)
+        path = NETWORK + entry.path.format(site=self._site)
 
         if not self._logged_in:
             await self._renew(0)
         seen = self._logins
-        status, data = await self._request(endpoint.method, path, **kwargs)
+        status, data = await self._request(entry.method, path, **kwargs)
         if status == 401:
             await self._renew(seen)
-            status, data = await self._request(endpoint.method, path, **kwargs)
+            status, data = await self._request(entry.method, path, **kwargs)
         if status != 200:
-            raise UnifiEndpointError(name, status)
-        return data
+            raise UnifiEndpointError(entry.name, status)
+        return entry.adapt(data) if entry.adapt else data

@@ -1,0 +1,41 @@
+{
+ ".": [
+  "object"
+ ],
+ "categories": [
+  "array"
+ ],
+ "categories[]": [
+  "object"
+ ],
+ "categories[].count": [
+  "number"
+ ],
+ "categories[].name": [
+  "string"
+ ],
+ "events": [
+  "array"
+ ],
+ "events[]": [
+  "object"
+ ],
+ "events[].count": [
+  "number"
+ ],
+ "events[].name": [
+  "string"
+ ],
+ "type": [
+  "array"
+ ],
+ "type[]": [
+  "object"
+ ],
+ "type[].count": [
+  "number"
+ ],
+ "type[].name": [
+  "string"
+ ]
+}

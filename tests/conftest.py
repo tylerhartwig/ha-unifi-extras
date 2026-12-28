@@ -63,6 +63,8 @@ class FakeConsole:
         self.session = ""
         self.requests: list[tuple[str, str]] = []
         self.missing: set[str] = set()
+        self.failing: set[str] = set()
+        self.too_many_logins = False
         self.usage: dict[tuple[str, int], list[int]] = {(LAPTOP, ZOOM): [1000, 1000]}
         self.data = {
             "sysinfo": {"data": [{"version": "1.2.3", "anonymous_controller_id": "console-1"}]},
@@ -154,6 +156,8 @@ class FakeConsole:
         self.requests.append((request.method, request.path))
         if request.path == "/api/auth/login":
             self.attempts += 1
+            if self.too_many_logins:
+                return web.Response(status=429)
             if (await request.json())["password"] != self.password:
                 return web.Response(status=401)
             self.logins += 1
@@ -168,6 +172,8 @@ class FakeConsole:
         leaf = request.path.rsplit("/", 1)[-1]
         if leaf in self.missing:
             return web.Response(status=404)
+        if leaf in self.failing:
+            return web.Response(status=503)
         return web.json_response(self._traffic() if leaf == "traffic" else self.data[leaf])
 
 

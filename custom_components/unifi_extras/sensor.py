@@ -24,9 +24,20 @@ from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, Device
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .check import ApiCheck
 from .const import CONF_APP_DEVICES, CONF_APPS, CONF_WIFI_DEVICES, DOMAIN
 from .coordinator import ExtrasConfigEntry, ExtrasCoordinator
-from .data import BANDS, AppRate, Blocked, Dashboard, DeviceRate, Health, Log, Warnings
+from .data import (
+    BANDS,
+    AppRate,
+    Blocked,
+    Dashboard,
+    DeviceRate,
+    Health,
+    Log,
+    Versions,
+    Warnings,
+)
 
 PARALLEL_UPDATES = 0
 
@@ -38,6 +49,42 @@ class ExtrasDescription[T](SensorEntityDescription):
     state_class: SensorStateClass | None = SensorStateClass.MEASUREMENT
     entity_category: EntityCategory | None = EntityCategory.DIAGNOSTIC
 
+
+VERSIONS = (
+    ExtrasDescription[Versions](
+        key="network_version",
+        name="UniFi Network version",
+        icon="mdi:tag",
+        state_class=None,
+        value=lambda d: d.network,
+        attributes=lambda d: {"previous": d.network_before},
+    ),
+    ExtrasDescription[Versions](
+        key="console_version",
+        name="UniFi OS version",
+        icon="mdi:chip",
+        state_class=None,
+        value=lambda d: d.console,
+    ),
+)
+
+CHECK = (
+    ExtrasDescription[ApiCheck](
+        key="api_check",
+        name="API check",
+        icon="mdi:api",
+        device_class=SensorDeviceClass.ENUM,
+        options=["ok", "inconclusive", "broken"],
+        state_class=None,
+        value=lambda d: d.status,
+        attributes=lambda d: {
+            "version": d.version,
+            "version_tested": d.tested,
+            "broken": d.broken,
+            "inconclusive": d.inconclusive,
+        },
+    ),
+)
 
 HEALTH = (
     ExtrasDescription[Health](
@@ -254,6 +301,8 @@ async def async_setup_entry(
     async_add_entities(
         ExtrasSensor(entry, coordinator, description)
         for coordinator, descriptions in (
+            (data.versions, VERSIONS),
+            (data.check, CHECK),
             (data.health, HEALTH),
             (data.dashboard, DASHBOARD),
             (data.blocked, BLOCKED),
@@ -322,7 +371,7 @@ class ExtrasSensor(CoordinatorEntity[ExtrasCoordinator], SensorEntity):
             name="UniFi Extras",
             manufacturer="Ubiquiti",
             model="UniFi Network",
-            sw_version=entry.runtime_data.version,
+            sw_version=v.network if (v := entry.runtime_data.versions.data) else None,
             configuration_url=entry.data["url"],
         )
 

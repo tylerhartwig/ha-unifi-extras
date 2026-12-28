@@ -33,6 +33,18 @@ async def test_wrong_password_is_tried_only_once(console, session):
     assert console.attempts == 1
 
 
+async def test_login_limit_is_not_made_worse(client, console, monkeypatch):
+    console.too_many_logins = True
+    names = ("clients", "health", "warnings")
+    results = await asyncio.gather(*(client.fetch(n) for n in names), return_exceptions=True)
+    assert all(isinstance(r, UnifiError) for r in results)
+    assert not any(isinstance(r, UnifiAuthError) for r in results)
+    assert console.attempts == 1
+    console.too_many_logins = False
+    client._paused_until = 0
+    assert await client.fetch("clients")
+
+
 @pytest.mark.parametrize("fingerprint", ["", "00" * 32])
 async def test_untrusted_certificate_never_gets_the_password(console, session, fingerprint):
     client = UnifiClient(session, console.url, "viewer", "right", fingerprint)

@@ -12,14 +12,22 @@ from typing import Any
 import aiohttp
 
 from homeassistant.const import CONF_PASSWORD, CONF_URL, CONF_USERNAME, Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryError, ConfigEntryNotReady
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 
 from . import data as parse
 from .api import UnifiAuthError, UnifiCertificateError, UnifiClient, UnifiError
-from .const import CONF_APP_DEVICES, CONF_APPS, CONF_FINGERPRINT, CONF_SITE, CONF_WIFI_DEVICES
+from .check import check_api
+from .const import (
+    CONF_APP_DEVICES,
+    CONF_APPS,
+    CONF_FINGERPRINT,
+    CONF_SITE,
+    CONF_WIFI_DEVICES,
+    DOMAIN,
+)
 from .coordinator import ExtrasConfigEntry, ExtrasCoordinator, ExtrasData
 
 PLATFORMS = [Platform.SENSOR]
@@ -52,12 +60,12 @@ def client_from_config(hass: HomeAssistant, config: Mapping[str, Any]) -> UnifiC
 async def async_setup_entry(hass: HomeAssistant, entry: ExtrasConfigEntry) -> bool:
     client = client_from_config(hass, entry.data)
     try:
-        version = (await client.fetch("sysinfo"))["data"][0]["version"]
+        await client.fetch("sysinfo")
     except UnifiAuthError as err:
         raise ConfigEntryAuthFailed(str(err)) from err
     except UnifiCertificateError as err:
         raise ConfigEntryError(f"{err}. If you expected this, use Reconfigure to check it") from err
-    except (UnifiError, KeyError, IndexError, TypeError) as err:
+    except UnifiError as err:
         raise ConfigEntryNotReady(str(err)) from err
 
     names = await hass.async_add_executor_job(load_app_names)
@@ -66,9 +74,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ExtrasConfigEntry) -> bo
     activity = parse.AppActivity(client, apps)
     make = partial(ExtrasCoordinator, hass, entry)
     runtime = entry.runtime_data = ExtrasData(
-        version=version,
         app_names=names,
         device_names=activity.device_names,
+        versions=make("versions", 300, partial(parse.versions, client)),
+        check=make("API check", 3600, partial(check_api, client)),
         apps=make("app activity", 15, activity.update) if apps else None,
         wifi=make("Wi-Fi devices", 60, partial(parse.wifi_devices, client)) if wifi else None,
         health=make("health", 60, partial(parse.health, client)),
@@ -78,8 +87,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ExtrasConfigEntry) -> bo
         warnings=make("warnings", 300, partial(parse.warnings, client)),
     )
     # Not the "first refresh" helper: one failing source must not stop the others.
+    await runtime.versions.async_refresh()
     await asyncio.gather(*(c.async_refresh() for c in runtime.coordinators))
 
+    _follow_version(hass, entry)
     _remove_deselected(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -87,6 +98,26 @@ async def async_setup_entry(hass: HomeAssistant, entry: ExtrasConfigEntry) -> bo
 
 async def async_unload_entry(hass: HomeAssistant, entry: ExtrasConfigEntry) -> bool:
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+def _follow_version(hass: HomeAssistant, entry: ExtrasConfigEntry) -> None:
+    """After an update of the console, check the API right away."""
+    runtime = entry.runtime_data
+    seen = runtime.versions.data
+
+    @callback
+    def changed() -> None:
+        nonlocal seen
+        now = runtime.versions.data
+        if not runtime.versions.last_update_success or now == seen:
+            return
+        seen = now
+        devices = dr.async_get(hass)
+        if device := devices.async_get_device(identifiers={(DOMAIN, entry.unique_id)}):
+            devices.async_update_device(device.id, sw_version=now.network)
+        entry.async_create_task(hass, runtime.check.async_request_refresh())
+
+    entry.async_on_unload(runtime.versions.async_add_listener(changed))
 
 
 def _remove_deselected(hass: HomeAssistant, entry: ExtrasConfigEntry) -> None:

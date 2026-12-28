@@ -5,19 +5,23 @@ description: Confirm the undocumented UniFi endpoints still work after a console
 
 # Check after a UniFi upgrade
 
-1. `.venv/bin/python scripts/probe.py check` (read-only). `pytest -m live -s` does the same and also loads the
-   whole integration with real data in a throwaway Home Assistant, printing every sensor.
-2. Read the result:
-   - **OK (0):** needed fields are present with the same types. Notes about other fields are harmless.
-   - **BROKEN (1):** an endpoint is gone, or a needed field is missing or changed type.
-   - **INCONCLUSIVE (2):** no contract, or an empty list. This is not a pass. Repeat it when there
-     is data to see (for app activity, while a known app is in use).
-   - **Error (3):** login, certificate or network problem. A changed certificate can be a normal part of
-     an upgrade, but ask the user to confirm it before pinning the new one (`probe.py pin`).
-3. **Matching fields don't prove matching meaning.** Units, delay or app names can change silently.
-   After a major upgrade, also try each sensor in the README's table for real, such as
-   starting a known app and seeing it reported.
-4. If broken, use the README's tables to see what is affected, then use the `unifi-reverse-engineer` skill to find the replacement. Don't run `learn` just to make
-   the check pass: fix the code first, then learn, then run the full tests.
-5. Refresh app names: `scripts/ui_code.py fetch`, then `scripts/ui_code.py apps`. It reports what changed.
-6. If all is well on the new version, run `learn` for each contract to record it, and review the diff.
+1. `.venv/bin/python scripts/verify.py` (read-only, about 80 s, downloads 30 MB). It runs the offline tests, then
+   `pytest -m live`, which tests every assumption: fields, units, direction, order, app ids, and the whole
+   integration with real data. Details go to `captures/verify.txt` (private).
+   - **0:** everything holds. **1:** an assumption failed.
+   - **3:** could not tell: network, login, certificate, or too many logins (HTTP 429; wait two minutes). A new
+     certificate can be a normal part of an update, but ask the user to confirm it before pinning it
+     (`probe.py pin`).
+   - Skipped tests had nothing to judge by, such as an empty log. That is not a pass.
+2. For missing or changed fields, `scripts/probe.py check -v` compares with the closest tested version.
+3. If something broke, use the README's sensor table to see what is affected, then the `unifi-reverse-engineer`
+   skill to find the new form. **Keep the old version working:**
+   - Add an entry in `endpoints.py` with `since="<first version known to have it>"`, and keep the old one.
+   - Make the new layout the one the code uses, and give the old entry an `adapt` that converts to it.
+   - Add a test with invented data for both layouts, like `two_layouts` in `tests/test_versions.py`.
+   - A wrong assumption gets corrected in the code and its live test. Never loosen a test just to pass.
+4. Refresh app names: `scripts/ui_code.py fetch`, then `scripts/ui_code.py apps`. It reports what changed.
+5. When `verify.py` passes, run `scripts/probe.py learn`, add the version to `TESTED_VERSIONS`, review the diff
+   for private data, and raise the version in `manifest.json`.
+
+A new assumption in the code needs a live test in `tests/test_live.py`; otherwise an update can break it unnoticed.

@@ -124,6 +124,20 @@ class AppActivity:
 
 
 @dataclass(slots=True)
+class Versions:
+    network: str
+    network_before: str | None
+    console: str | None  # UniFi OS, the console's firmware
+
+
+async def versions(client: UnifiClient) -> Versions:
+    info = (await client.fetch("sysinfo"))["data"][0]
+    return Versions(
+        info["version"], info.get("previous_version"), info.get("console_display_version")
+    )
+
+
+@dataclass(slots=True)
 class Wan:
     availability: float
     monitors: dict[str, float]  # "target (type)" -> availability %

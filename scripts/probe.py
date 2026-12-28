@@ -3,12 +3,12 @@
 
   probe.py pin                  print the console's certificate fingerprint
   probe.py capture [NAME...]    save raw responses to captures/ (private)
-  probe.py learn NAME...        save response shapes to contracts/ (no values)
+  probe.py learn [NAME...]      save response shapes to contracts/<version>/ (no values)
   probe.py check [-v]           compare the live console with contracts/
   probe.py watch [-i 15]        record while using an app, to measure delay and signal
   probe.py har FILE             list endpoints in a browser HAR we don't know yet
 
-check exits 0 = OK, 1 = broken, 2 = inconclusive (no contract, or no data),
+check exits 0 = OK, 1 = broken, 2 = inconclusive (no data to judge by),
 3 = could not run (login, certificate, network or settings).
 """
 
@@ -36,9 +36,15 @@ from custom_components.unifi_extras.api import (  # noqa: E402
     UnifiClient,
     UnifiEndpointError,
     UnifiError,
+    UnifiUnsupportedError,
     get_fingerprint,
 )
-from custom_components.unifi_extras.endpoints import ENDPOINTS  # noqa: E402
+from custom_components.unifi_extras.endpoints import (  # noqa: E402
+    ENDPOINTS,
+    TESTED_VERSIONS,
+    endpoint,
+    version_key,
+)
 from custom_components.unifi_extras.shape import compare, shape  # noqa: E402
 
 CAPTURES, CONTRACTS = ROOT / "captures", ROOT / "contracts"
@@ -77,10 +83,6 @@ def new_session() -> aiohttp.ClientSession:
     return aiohttp.ClientSession(cookie_jar=aiohttp.CookieJar(unsafe=True))
 
 
-def version_of(sysinfo: dict) -> str:
-    return sysinfo["data"][0]["version"]
-
-
 def pin(env: dict[str, str]) -> int:
     print(asyncio.run(get_fingerprint(env["UNIFI_URL"])))
     return 0
@@ -102,43 +104,54 @@ async def capture(client: UnifiClient, names: list[str]) -> int:
     return failed
 
 
+def baseline_for(version: str) -> Path | None:
+    """The saved shapes for this version, or else for the closest older (or oldest) one."""
+    saved = sorted((d for d in CONTRACTS.iterdir() if d.is_dir()), key=lambda d: version_key(d.name))
+    older = [d for d in saved if version_key(d.name) <= version_key(version)]
+    return older[-1] if older else saved[0] if saved else None
+
+
 async def learn(client: UnifiClient, names: list[str]) -> int:
-    version = version_of(await client.fetch("sysinfo"))
-    for name in names:
+    await client.fetch("sysinfo")
+    folder = CONTRACTS / client.version
+    folder.mkdir(parents=True, exist_ok=True)
+    result = 0
+    for name in names or ENDPOINTS:
         now = shape(await client.fetch(name))
-        if missing := [p for p in ENDPOINTS[name].needs if p not in now]:
+        if missing := [p for p in endpoint(name, client.version).needs if p not in now]:
             print(f"{name}: not saved, needed fields missing: {', '.join(missing)}")
-            return 1
-        file = CONTRACTS / f"{name}.json"
-        file.write_text(json.dumps({"version": version, "shape": now}, indent=1) + "\n")
-        print(f"{name}: {len(now)} fields saved for version {version}; review before committing")
-    return 0
+            result = 1
+            continue
+        (folder / f"{name}.json").write_text(json.dumps(now, indent=1) + "\n")
+        print(f"{name}: {len(now)} fields saved for {client.version}; review before committing")
+    if client.version not in TESTED_VERSIONS:
+        print(f"Add {client.version!r} to TESTED_VERSIONS once `scripts/verify.py` passes.")
+    return result
 
 
 async def check(client: UnifiClient, verbose: bool = False) -> int:
-    version = version_of(await client.fetch("sysinfo"))
-    print(f"UniFi Network {version}")
-    files = sorted(CONTRACTS.glob("*.json"))
-    if not files:
-        print("INCONCLUSIVE: no contracts yet, run learn first")
-        return 2
+    await client.fetch("sysinfo")
+    base = baseline_for(client.version)
+    print(f"UniFi Network {client.version}, compared with {base.name if base else 'nothing'}")
     results = set()
-    for file in files:
-        known = json.loads(file.read_text())
+    for name in ENDPOINTS:
+        file = base / f"{name}.json" if base else None
+        known = json.loads(file.read_text()) if file and file.exists() else {}
         try:
-            now = shape(await client.fetch(file.stem))
-        except UnifiEndpointError as err:
-            print(f"BROKEN        {file.stem}: HTTP {err.status} (worked on {known['version']})")
+            now = shape(await client.fetch(name))
+            drift = compare(known, now, endpoint(name, client.version).needs)
+        except (UnifiEndpointError, UnifiUnsupportedError) as err:
+            print(f"BROKEN        {err}")
             results.add("BROKEN")
             continue
-        drift = compare(known["shape"], now, ENDPOINTS[file.stem].needs)
         results.add(drift.status)
-        print(f"{drift.status:<13} {file.stem} (saved on {known['version']})")
+        print(f"{drift.status:<13} {name}{'' if known else ' (no baseline yet)'}")
         for line in drift.broken + drift.unknown:
             print(f"    ! {line}")
-        if drift.notes and not verbose:
-            print(f"    - {len(drift.notes)} other differences (-v lists them)")
-        for line in drift.notes if verbose else ():
+        notes = drift.notes if known else []
+        if notes and not verbose:
+            print(f"    - {len(notes)} other differences (-v lists them)")
+        for line in notes if verbose else ():
             print(f"    - {line}")
     return 1 if "BROKEN" in results else 2 if "INCONCLUSIVE" in results else 0
 
@@ -177,7 +190,8 @@ async def watch(client: UnifiClient, interval: int) -> int:
 def har(path: str) -> int:
     known = {
         (e.method, re.sub(r"\\\{site\\\}", "[^/]+", re.escape(NETWORK + e.path)))
-        for e in ENDPOINTS.values()
+        for entries in ENDPOINTS.values()
+        for e in entries
     }
     seen = set()
     for entry in json.loads(Path(path).read_text())["log"]["entries"]:
@@ -209,13 +223,13 @@ def main() -> int:
     sub.add_parser("pin")
     sub.add_parser("check").add_argument("-v", "--verbose", action="store_true")
     sub.add_parser("capture").add_argument("names", nargs="*", metavar="NAME")
-    sub.add_parser("learn").add_argument("names", nargs="+", metavar="NAME", choices=list(ENDPOINTS))
+    sub.add_parser("learn").add_argument("names", nargs="*", metavar="NAME")
     sub.add_parser("watch").add_argument("-i", "--interval", type=int, default=15)
     sub.add_parser("har").add_argument("file")
     args = parser.parse_args()
     if args.command == "har":
         return har(args.file)
-    if args.command == "capture" and (bad := set(args.names) - set(ENDPOINTS)):
+    if args.command in ("capture", "learn") and (bad := set(args.names) - set(ENDPOINTS)):
         parser.error(f"unknown endpoint: {', '.join(sorted(bad))}")
     env = load_env()
     need(env, "UNIFI_URL")
