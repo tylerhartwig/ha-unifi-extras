@@ -43,6 +43,6 @@ Run commands from the repo root with `.venv/bin/python`. Credentials: `.env` or 
 6. **Record it:** `scripts/probe.py learn NAME`. Review `contracts/NAME.json`: it should hold field names
    and types only. If a key is really data (a hostname, an SSID), add a pattern to `_DYNAMIC_KEYS` in
    `shape.py` and learn again.
-7. **Write it down** in the README: observed behaviour, delay and version in the endpoint table, and which
-   feature uses it in the feature table.
+7. **Write it down** in the README: observed behaviour, delay and version in the endpoint table, and its
+   sensors in the sensor table.
 8. Add tests using invented data in the observed shape, never a real capture.

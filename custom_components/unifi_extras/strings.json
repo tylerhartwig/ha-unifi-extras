@@ -1,0 +1,63 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Use a local, view-only UniFi account. The integration only reads.",
+        "data": {
+          "url": "Console address",
+          "username": "Username",
+          "password": "Password",
+          "site": "Site"
+        },
+        "data_description": {
+          "url": "For example https://192.168.1.1",
+          "site": "Leave as \"default\" unless you have several sites"
+        }
+      },
+      "certificate": {
+        "title": "Check the certificate",
+        "description": "The console uses a certificate it signed itself, which is normal. From now on, only this one will be trusted.\n\nSHA-256 fingerprint:\n\n`{fingerprint}`\n\nTo be sure it's yours, compare it with the certificate your browser shows for the console."
+      },
+      "reauth_confirm": {
+        "description": "The console at {url} rejected the login.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "The console rejected the username or password.",
+      "cannot_connect": "Could not connect to the console.",
+      "certificate_changed": "The console's certificate changed. Check it before you continue.",
+      "https_required": "The address must start with https://",
+      "unexpected": "The console sent an unexpected response. See the log."
+    },
+    "abort": {
+      "already_configured": "This console is already set up.",
+      "cannot_connect": "Could not connect to the console.",
+      "reauth_successful": "The login was updated.",
+      "reconfigure_successful": "The settings were updated.",
+      "wrong_console": "This is a different console."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "apps": "Apps",
+          "app_devices": "Devices with their own app sensors",
+          "wifi_devices": "Wi-Fi devices"
+        },
+        "data_description": {
+          "apps": "Adds download and upload sensors for each app, across all devices. The devices using it are listed in an attribute. Apps used here in the last 30 days come first.",
+          "app_devices": "Optional. Adds the sensors for the apps above to each of these devices as well.",
+          "wifi_devices": "Adds experience, signal and retry sensors to each device."
+        }
+      }
+    },
+    "abort": {
+      "cannot_connect": "Could not read the console's apps and devices. Try again later."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "domain": "unifi_extras",
+  "name": "UniFi Extras",
+  "codeowners": ["@tylerhartwig"],
+  "config_flow": true,
+  "documentation": "https://github.com/tylerhartwig/ha-unifi-extras",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/tylerhartwig/ha-unifi-extras/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

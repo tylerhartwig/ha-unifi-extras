@@ -79,6 +79,15 @@
   "data[].next_ai": [
    "array"
   ],
+  "data[].out": [
+   "object"
+  ],
+  "data[].out.network_id": [
+   "string"
+  ],
+  "data[].out.network_name": [
+   "string"
+  ],
   "data[].policies": [
    "array"
   ],
@@ -109,16 +118,67 @@
   "data[].source": [
    "object"
   ],
+  "data[].source.client_fingerprint": [
+   "object"
+  ],
+  "data[].source.client_fingerprint.computed_dev_id": [
+   "number"
+  ],
+  "data[].source.client_fingerprint.computed_engine": [
+   "number"
+  ],
+  "data[].source.client_fingerprint.confidence": [
+   "number"
+  ],
+  "data[].source.client_fingerprint.dev_cat": [
+   "number"
+  ],
+  "data[].source.client_fingerprint.dev_family": [
+   "number"
+  ],
+  "data[].source.client_fingerprint.dev_id": [
+   "number"
+  ],
+  "data[].source.client_fingerprint.dev_vendor": [
+   "number"
+  ],
+  "data[].source.client_fingerprint.has_override": [
+   "bool"
+  ],
+  "data[].source.client_fingerprint.os_name": [
+   "number"
+  ],
+  "data[].source.client_name": [
+   "string"
+  ],
+  "data[].source.client_oui": [
+   "string"
+  ],
+  "data[].source.host_name": [
+   "string"
+  ],
   "data[].source.id": [
    "string"
   ],
   "data[].source.ip": [
    "string"
   ],
+  "data[].source.mac": [
+   "string"
+  ],
+  "data[].source.network_id": [
+   "string"
+  ],
+  "data[].source.network_name": [
+   "string"
+  ],
   "data[].source.port": [
    "number"
   ],
   "data[].source.region": [
+   "string"
+  ],
+  "data[].source.subnet": [
    "string"
   ],
   "data[].source.zone_id": [

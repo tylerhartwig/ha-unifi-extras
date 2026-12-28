@@ -17,12 +17,10 @@ from __future__ import annotations
 import argparse
 import asyncio
 from datetime import datetime
-import hashlib
 import json
 import os
 from pathlib import Path
 import re
-import ssl
 import sys
 import time
 from urllib.parse import urlsplit
@@ -38,6 +36,7 @@ from custom_components.unifi_extras.api import (  # noqa: E402
     UnifiClient,
     UnifiEndpointError,
     UnifiError,
+    get_fingerprint,
 )
 from custom_components.unifi_extras.endpoints import ENDPOINTS  # noqa: E402
 from custom_components.unifi_extras.shape import compare, shape  # noqa: E402
@@ -83,9 +82,7 @@ def version_of(sysinfo: dict) -> str:
 
 
 def pin(env: dict[str, str]) -> int:
-    url = urlsplit(env["UNIFI_URL"])
-    pem = ssl.get_server_certificate((url.hostname, url.port or 443), timeout=10)
-    print(hashlib.sha256(ssl.PEM_cert_to_DER_cert(pem)).hexdigest())
+    print(asyncio.run(get_fingerprint(env["UNIFI_URL"])))
     return 0
 
 

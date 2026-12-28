@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import ssl
 import time
 from typing import Any
+from urllib.parse import urlsplit
 
 import aiohttp
 
@@ -21,12 +24,28 @@ class UnifiAuthError(UnifiError):
     """The console rejected the login."""
 
 
+class UnifiCertificateError(UnifiError):
+    """The certificate is neither publicly trusted nor the pinned one."""
+
+
 class UnifiEndpointError(UnifiError):
     """One endpoint failed; it may have moved or changed."""
 
     def __init__(self, name: str, status: int) -> None:
         super().__init__(f"{name}: HTTP {status}")
         self.status = status
+
+
+async def get_fingerprint(url: str) -> str:
+    """Return the SHA-256 fingerprint of the console's certificate, unverified."""
+    parts = urlsplit(url)
+    try:
+        pem = await asyncio.to_thread(
+            ssl.get_server_certificate, (parts.hostname, parts.port or 443), timeout=10
+        )
+    except (OSError, ValueError) as err:
+        raise UnifiError(f"Could not read the certificate: {type(err).__name__}") from err
+    return hashlib.sha256(ssl.PEM_cert_to_DER_cert(pem)).hexdigest()
 
 
 class UnifiClient:
@@ -52,6 +71,9 @@ class UnifiClient:
         self._site = site
         self._csrf: str | None = None
         self._logged_in = False
+        self._rejected = False
+        self._logins = 0
+        self._login_lock = asyncio.Lock()
 
     async def _request(self, method: str, path: str, **kwargs: Any) -> tuple[int, Any]:
         headers = {"X-CSRF-Token": self._csrf} if self._csrf else {}
@@ -74,17 +96,29 @@ class UnifiClient:
                     return resp.status, None
                 return 200, await resp.json(content_type=None)
         except aiohttp.ServerFingerprintMismatch as err:
-            raise UnifiError("The console's certificate changed; check it and pin it again") from err
+            raise UnifiCertificateError("The console's certificate changed") from err
+        except aiohttp.ClientConnectorCertificateError as err:
+            raise UnifiCertificateError("The console's certificate isn't trusted") from err
         except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as err:
             raise UnifiError(f"{method} {path}: {type(err).__name__}") from err
 
     async def login(self) -> None:
+        if self._rejected:  # don't lock the account by repeating a bad login
+            raise UnifiAuthError("The console rejected the login")
         status, _ = await self._request("POST", "/api/auth/login", json=self._login_body)
         if status in (401, 403):
+            self._rejected = True
             raise UnifiAuthError("The console rejected the login")
         if status != 200:
             raise UnifiError(f"Login: HTTP {status}")
         self._logged_in = True
+        self._logins += 1
+
+    async def _renew(self, seen: int) -> None:
+        """Log in, unless another request already did since `seen`."""
+        async with self._login_lock:
+            if self._logins == seen:
+                await self.login()
 
     async def fetch(self, name: str, window_s: int = 3600, start_ms: int | None = None) -> Any:
         """Fetch a registered endpoint, logging in again once if the session expired.
@@ -101,12 +135,12 @@ class UnifiClient:
             kwargs["json"] = endpoint.body(start, end)
         path = NETWORK + endpoint.path.format(site=self._site)
 
-        fresh = not self._logged_in
-        if fresh:
-            await self.login()
+        if not self._logged_in:
+            await self._renew(0)
+        seen = self._logins
         status, data = await self._request(endpoint.method, path, **kwargs)
-        if status == 401 and not fresh:
-            await self.login()
+        if status == 401:
+            await self._renew(seen)
             status, data = await self._request(endpoint.method, path, **kwargs)
         if status != 200:
             raise UnifiEndpointError(name, status)

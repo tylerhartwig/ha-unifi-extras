@@ -26,12 +26,13 @@ def _window(start: int, end: int) -> dict[str, str]:
     return {"start": str(start), "end": str(end)}
 
 
-def _search(size: int) -> Callable[[int, int], dict]:
+def _search(size: int, **extra: object) -> Callable[[int, int], dict]:
     return lambda start, end: {
         "timestampFrom": start,
         "timestampTo": end,
         "pageNumber": 0,
         "pageSize": size,
+        **extra,
     }
 
 
@@ -73,11 +74,11 @@ ENDPOINTS: dict[str, Endpoint] = {
             "health",
             "GET",
             "/api/s/{site}/stat/health",
-            "Internet latency, availability per monitor, VPN users",
+            "Internet availability per monitor, VPN users",
             needs=(
                 "data[].subsystem",
                 "data[].uptime_stats.WAN.availability",
-                "data[].uptime_stats.WAN.latency_average",
+                "data[].uptime_stats.WAN.monitors[].availability",
                 "data[].remote_user_num_active",
             ),
         ),
@@ -99,7 +100,7 @@ ENDPOINTS: dict[str, Endpoint] = {
             "POST",
             "/v2/api/site/{site}/traffic-flows",
             "Connections the firewall blocked (allowed ones aren't logged here)",
-            body=_search(100),
+            body=_search(5000),
             needs=(
                 "total_element_count",
                 "data[].action",
@@ -108,12 +109,28 @@ ENDPOINTS: dict[str, Endpoint] = {
             ),
         ),
         Endpoint(
-            "system_log",
+            "admin_log",
             "POST",
             "/v2/api/site/{site}/system-log/all",
-            "Console events: admin logins, VPN and client connections, updates",
-            body=_search(100),
-            needs=("data[].event", "data[].category", "data[].severity", "data[].timestamp"),
+            "Latest admin login",
+            body=_search(1, events=["ADMIN_ACCESS"]),
+            needs=("data[].timestamp", "data[].parameters"),
+        ),
+        Endpoint(
+            "vpn_log",
+            "POST",
+            "/v2/api/site/{site}/system-log/all",
+            "Latest VPN connection",
+            body=_search(1, events=["VPN_CLIENT_CONNECTED"]),
+            needs=("data[].timestamp", "data[].parameters"),
+        ),
+        Endpoint(
+            "log_counts",
+            "POST",
+            "/v2/api/site/{site}/system-log/count",
+            "Number of console events by category",
+            body=lambda start, end: {"timestampFrom": start, "timestampTo": end},
+            needs=("categories[].name", "categories[].count"),
         ),
         Endpoint(
             "warnings",

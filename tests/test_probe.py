@@ -31,12 +31,12 @@ async def test_check_fails_when_an_endpoint_disappears(client, console, capsys):
 
 async def test_check_is_inconclusive_without_data(client, console):
     await probe.learn(client, ["clients"])
-    console.clients = []
+    console.data["sta"] = {"data": []}
     assert await probe.check(client) == 2
 
 
 async def test_learn_refuses_a_response_without_needed_fields(client, console, tmp_path):
-    console.clients = []
+    console.data["sta"] = {"data": []}
     assert await probe.learn(client, ["clients"]) == 1
     assert not list(tmp_path.glob("*.json"))
 

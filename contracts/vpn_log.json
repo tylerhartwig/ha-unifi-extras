@@ -28,24 +28,6 @@
   "data[].parameters": [
    "object"
   ],
-  "data[].parameters.ADMIN": [
-   "object"
-  ],
-  "data[].parameters.ADMIN.id": [
-   "string"
-  ],
-  "data[].parameters.ADMIN.name": [
-   "string"
-  ],
-  "data[].parameters.ADMIN.not_actionable": [
-   "bool"
-  ],
-  "data[].parameters.ADMIN_ACTIVITY_ID": [
-   "object"
-  ],
-  "data[].parameters.ADMIN_ACTIVITY_ID.id": [
-   "string"
-  ],
   "data[].parameters.CLIENT": [
    "object"
   ],
@@ -67,62 +49,11 @@
   "data[].parameters.CONSOLE_NAME.name": [
    "string"
   ],
-  "data[].parameters.COUNT": [
-   "object"
-  ],
-  "data[].parameters.COUNT.name": [
-   "string"
-  ],
-  "data[].parameters.COUNT.not_actionable": [
-   "bool"
-  ],
-  "data[].parameters.DATA_DOWN": [
-   "object"
-  ],
-  "data[].parameters.DATA_DOWN.id": [
-   "string"
-  ],
-  "data[].parameters.DATA_DOWN.name": [
-   "string"
-  ],
-  "data[].parameters.DATA_DOWN.not_actionable": [
-   "bool"
-  ],
-  "data[].parameters.DATA_UP": [
-   "object"
-  ],
-  "data[].parameters.DATA_UP.id": [
-   "string"
-  ],
-  "data[].parameters.DATA_UP.name": [
-   "string"
-  ],
-  "data[].parameters.DATA_UP.not_actionable": [
-   "bool"
-  ],
-  "data[].parameters.DURATION": [
-   "object"
-  ],
-  "data[].parameters.DURATION.id": [
-   "string"
-  ],
-  "data[].parameters.DURATION.name": [
-   "string"
-  ],
-  "data[].parameters.DURATION.not_actionable": [
-   "bool"
-  ],
   "data[].parameters.IP": [
    "object"
   ],
-  "data[].parameters.IP.id": [
-   "string"
-  ],
   "data[].parameters.IP.name": [
    "string"
-  ],
-  "data[].parameters.IP.not_actionable": [
-   "bool"
   ],
   "data[].parameters.NETWORK": [
    "object"
@@ -139,44 +70,11 @@
   "data[].parameters.NETWORK.vpn_type": [
    "string"
   ],
-  "data[].parameters.OBJECT": [
-   "object"
-  ],
-  "data[].parameters.OBJECT.id": [
-   "string"
-  ],
-  "data[].parameters.OBJECT.name": [
-   "string"
-  ],
-  "data[].parameters.OBJECT.not_actionable": [
-   "bool"
-  ],
-  "data[].parameters.PLATFORM": [
-   "object"
-  ],
-  "data[].parameters.PLATFORM.id": [
-   "string"
-  ],
-  "data[].parameters.PLATFORM.name": [
-   "string"
-  ],
-  "data[].parameters.PLATFORM.not_actionable": [
-   "bool"
-  ],
   "data[].parameters.REMOTE_IP": [
    "object"
   ],
   "data[].parameters.REMOTE_IP.name": [
    "string"
-  ],
-  "data[].parameters.SECTION": [
-   "object"
-  ],
-  "data[].parameters.SECTION.id": [
-   "string"
-  ],
-  "data[].parameters.SECTION.not_actionable": [
-   "bool"
   ],
   "data[].parameters.VPN_SERVER_ADDRESS": [
    "object"
