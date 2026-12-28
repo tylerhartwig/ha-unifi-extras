@@ -31,7 +31,8 @@ async def check_api(client: UnifiClient) -> ApiCheck:
     result = ApiCheck(client.version)
     for name in ENDPOINTS:
         try:
-            now = shape(await client.fetch(name, window_s=900))
+            window = ENDPOINTS[name][0].check_window_s
+            now = shape(await client.fetch(name, window_s=window))
             drift = compare({}, now, endpoint(name, client.version).needs)
         except UnifiUnsupportedError as err:
             result.broken[name] = [str(err)]

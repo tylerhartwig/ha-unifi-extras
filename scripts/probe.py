@@ -117,7 +117,7 @@ async def learn(client: UnifiClient, names: list[str]) -> int:
     folder.mkdir(parents=True, exist_ok=True)
     result = 0
     for name in names or ENDPOINTS:
-        now = shape(await client.fetch(name))
+        now = shape(await client.fetch(name, ENDPOINTS[name][0].check_window_s))
         if missing := [p for p in endpoint(name, client.version).needs if p not in now]:
             print(f"{name}: not saved, needed fields missing: {', '.join(missing)}")
             result = 1
@@ -138,7 +138,7 @@ async def check(client: UnifiClient, verbose: bool = False) -> int:
         file = base / f"{name}.json" if base else None
         known = json.loads(file.read_text()) if file and file.exists() else {}
         try:
-            now = shape(await client.fetch(name))
+            now = shape(await client.fetch(name, ENDPOINTS[name][0].check_window_s))
             drift = compare(known, now, endpoint(name, client.version).needs)
         except (UnifiEndpointError, UnifiUnsupportedError) as err:
             print(f"BROKEN        {err}")

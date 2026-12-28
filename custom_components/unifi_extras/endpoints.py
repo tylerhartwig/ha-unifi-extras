@@ -29,6 +29,7 @@ class Endpoint:
     params: Callable[[int, int], dict[str, str]] | None = None  # (start_ms, end_ms)
     body: Callable[[int, int], dict] | None = None
     needs: tuple[str, ...] = ()  # after `adapt`
+    check_window_s: int = 900  # long enough to normally hold something to check
     since: str = "0"
     adapt: Callable[[Any], Any] | None = None
 
@@ -123,6 +124,7 @@ _ENDPOINTS = (
         "/v2/api/site/{site}/traffic-flows",
         "Connections the firewall blocked (allowed ones aren't logged here)",
         body=_search(5000),
+        check_window_s=3600,
         needs=(
             "total_element_count",
             "data[].action",
@@ -136,6 +138,7 @@ _ENDPOINTS = (
         "/v2/api/site/{site}/system-log/all",
         "Latest admin login",
         body=_search(1, events=["ADMIN_ACCESS"]),
+        check_window_s=30 * 86400,
         needs=("data[].timestamp", "data[].parameters"),
     ),
     Endpoint(
@@ -144,6 +147,7 @@ _ENDPOINTS = (
         "/v2/api/site/{site}/system-log/all",
         "Latest VPN connection",
         body=_search(1, events=["VPN_CLIENT_CONNECTED"]),
+        check_window_s=30 * 86400,
         needs=("data[].timestamp", "data[].parameters"),
     ),
     Endpoint(
@@ -152,6 +156,7 @@ _ENDPOINTS = (
         "/v2/api/site/{site}/system-log/count",
         "Number of console events by category",
         body=lambda start, end: {"timestampFrom": start, "timestampTo": end},
+        check_window_s=86400,
         needs=("categories[].name", "categories[].count"),
     ),
     Endpoint(

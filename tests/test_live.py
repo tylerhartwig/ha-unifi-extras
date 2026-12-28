@@ -182,3 +182,6 @@ async def test_integration_loads_with_real_data(hass, env):
         print(f"{state.entity_id} = {state.state}")
     assert len(states) > 15
     assert not [s.entity_id for s in states if s.state == "unavailable"]
+    check = hass.states.get("sensor.unifi_extras_api_check")
+    assert check.state == "ok" or check.attributes["inconclusive"]
+    print(check.attributes)
