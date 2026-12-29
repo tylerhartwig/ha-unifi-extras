@@ -44,7 +44,9 @@ class AppActivity:
     """Averages per-app traffic from the console's growing byte counters."""
 
     _LOOKBACK_MS = 10 * 60 * 1000
-    _MOVE_WINDOW_MS = 2 * 3600 * 1000
+    # Must stay well under an hour: for a longer window the console silently counts
+    # from the full hour before its start, which would look like a burst of traffic.
+    _MOVE_WINDOW_MS = 45 * 60 * 1000
 
     def __init__(self, client: UnifiClient, apps: set[int]) -> None:
         self._client = client

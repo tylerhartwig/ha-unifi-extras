@@ -106,6 +106,25 @@ async def test_a_later_start_counts_less(real):
     assert 0 < hour < day
 
 
+async def test_window_start_is_exact_for_up_to_an_hour(real, monkeypatch):
+    """Traffic from before the 5-minute block a window starts in isn't counted. This only
+    holds for windows up to an hour, which AppActivity relies on."""
+    now = int(time.time() * 1000)
+    block = 5 * MINUTE
+
+    async def total(start, end):
+        entry = probe.endpoint("app_usage", real.version)
+        return sum(map(sum, app_bytes(await real._send(entry, start, end)).values()))
+
+    await real.fetch("sysinfo")
+    start = (now - 90 * MINUTE) // block * block
+    whole = await total(start, start + 55 * MINUTE)
+    rest = await total(start + block, start + 55 * MINUTE)
+    first = await total(start, start + block - 1)
+    assert first > 0
+    assert whole - rest == pytest.approx(first, rel=0.05)
+
+
 async def test_app_ids_still_mean_the_same(env):
     assert await ui_code.fetch() == 0
     live, shipped = ui_code.parse_apps(ui_code.code()), json.loads(ui_code.APPS.read_text())

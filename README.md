@@ -80,7 +80,7 @@ Observed on UniFi Network 11.1.65 (UDR7), December 2026.
 
 | Name | Observed behaviour |
 |---|---|
-| `app_usage` | Per device and app. Totals refresh about every 30-45 s, and a 60 MB test download showed up after about 30 s. Totals for a window with a fixed start only grow, so differences give a rate. Windows snap to 5-minute blocks. `activity_seconds` is the console's own estimate and is sometimes missing. |
+| `app_usage` | Per device and app. Totals refresh about every 30-45 s, and a 60 MB test download showed up after about 30 s. Totals for a window with a fixed start only grow, so differences give a rate. Windows start at a 5-minute block, but **longer than 60 minutes they start at the full hour**: a fixed start then suddenly counts more. `activity_seconds` is the console's own estimate and is sometimes missing. |
 | `clients` | Byte counters refresh together with `app_usage`. |
 | `health` | `uptime_stats.WAN` has latency and 24-hour availability for each monitor. |
 | `dashboard` | 5-minute history. Always pass a window: the default response is about 480 KB. |
