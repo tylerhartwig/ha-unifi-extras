@@ -70,7 +70,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ExtrasConfigEntry) -> bo
 
     names = await hass.async_add_executor_job(load_app_names)
     apps = {int(a) for a in entry.options.get(CONF_APPS, [])}
-    wifi = entry.options.get(CONF_WIFI_DEVICES, [])
     activity = parse.AppActivity(client, apps)
     make = partial(ExtrasCoordinator, hass, entry)
     runtime = entry.runtime_data = ExtrasData(
@@ -79,7 +78,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ExtrasConfigEntry) -> bo
         versions=make("versions", 300, partial(parse.versions, client)),
         check=make("API check", 3600, partial(check_api, client)),
         apps=make("app activity", 15, activity.update) if apps else None,
-        wifi=make("Wi-Fi devices", 60, partial(parse.wifi_devices, client)) if wifi else None,
+        wifi=make("Wi-Fi devices", 60, partial(parse.wifi_devices, client)),
         health=make("health", 60, partial(parse.health, client)),
         dashboard=make("dashboard", 120, partial(parse.dashboard, client)),
         blocked=make("blocked connections", 300, partial(parse.blocked, client)),

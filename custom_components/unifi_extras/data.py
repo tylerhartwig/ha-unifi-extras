@@ -13,7 +13,7 @@ import time
 from typing import Any
 
 from .api import UnifiClient, UnifiError
-from .const import AVERAGE_S, STALLED_S
+from .const import AVERAGE_S, PHONE_FAMILIES, STALLED_S
 
 BANDS = {"ng": "2.4 GHz", "na": "5 GHz", "6e": "6 GHz"}
 
@@ -204,19 +204,30 @@ class WifiDevice:
     experience: int | None
     signal: int | None
     retries: float | None
+    family: int | None  # the console's guess of what it is; None until it has one
+    first_seen: datetime | None  # when the console first saw this address
 
 
 async def wifi_devices(client: UnifiClient) -> dict[str, WifiDevice]:
     return {
         x["mac"]: WifiDevice(
             name=x.get("name") or x.get("hostname") or x["mac"],
-            experience=s if (s := x.get("satisfaction", -1)) >= 0 else None,
+            experience=s if (s := x.get("satisfaction")) is not None and s >= 0 else None,
             signal=x.get("signal"),
             retries=x.get("wifi_tx_retries_percentage"),
+            family=x.get("dev_family"),
+            first_seen=datetime.fromtimestamp(s, UTC) if (s := x.get("first_seen")) else None,
         )
         for x in (await client.fetch("clients"))["data"]
         if not x.get("is_wired")
     }
+
+
+def phones(devices: dict[str, WifiDevice]) -> dict[str, WifiDevice] | None:
+    """The connected phones, or None if the console doesn't say what any device is."""
+    if devices and all(d.family is None for d in devices.values()):
+        return None
+    return {mac: d for mac, d in devices.items() if d.family in PHONE_FAMILIES}
 
 
 @dataclass(slots=True)

@@ -7,7 +7,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
-from .conftest import LAPTOP, ZOOM
+from .conftest import LAPTOP, PHONE, ZOOM
 
 
 async def setup(hass, entry):
@@ -37,6 +37,7 @@ async def test_values(hass, entry):
         "log_events": "4",
         "rogue_dhcp": "0",
         "rogue_clients": "1",
+        "phones": "1",
         f"wifi_{LAPTOP}_experience": "98",
         f"wifi_{LAPTOP}_signal": "-50",
         f"wifi_{LAPTOP}_retries": "4.2",
@@ -46,6 +47,27 @@ async def test_values(hass, entry):
     assert {k: by_key(hass, k).state for k in expected} == expected
     assert by_key(hass, "admin_login").attributes["admin"] == "Pat"
     assert by_key(hass, "vpn_connection").attributes["client"] == "phone"
+
+
+async def test_phones_are_listed_without_choosing_devices(hass, entry):
+    hass.config_entries.async_update_entry(entry, options={})
+    await setup(hass, entry)
+    assert by_key(hass, "phones").attributes["devices"] == [
+        {"mac": PHONE, "name": "phone", "first_seen": "2023-11-14T22:13:20+00:00"}
+    ]
+
+
+async def test_no_phones_is_zero_but_no_device_types_is_unknown(hass, entry, console):
+    clients = console.data["sta"]["data"]
+    clients[:] = [c for c in clients if c["mac"] != PHONE]
+    await setup(hass, entry)
+    assert by_key(hass, "phones").state == "0"
+    for c in clients:
+        c.pop("dev_family", None)
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert by_key(hass, "phones").state == "unknown"
+    assert by_key(hass, f"wifi_{LAPTOP}_signal").state == "-50"
 
 
 async def test_an_unused_wan_port_gets_no_sensors(hass, entry):

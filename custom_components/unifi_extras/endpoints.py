@@ -90,8 +90,14 @@ _ENDPOINTS = (
         "clients",
         "GET",
         "/api/s/{site}/stat/sta",
-        "Connected clients: Wi-Fi experience, signal, retries",
-        needs=("data[].mac", "data[].satisfaction", "data[].signal"),
+        "Connected clients: Wi-Fi experience, signal, retries, and which are phones",
+        needs=(
+            "data[].mac",
+            "data[].satisfaction",
+            "data[].signal",
+            "data[].dev_family",
+            "data[].first_seen",
+        ),
     ),
     Endpoint(
         "health",

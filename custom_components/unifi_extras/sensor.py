@@ -37,6 +37,8 @@ from .data import (
     Log,
     Versions,
     Warnings,
+    WifiDevice,
+    phones,
 )
 
 PARALLEL_UPDATES = 0
@@ -177,6 +179,29 @@ WARNINGS = (
 )
 
 
+def _phone_list(devices: dict[str, WifiDevice]) -> dict[str, Any] | None:
+    if (found := phones(devices)) is None:
+        return None
+    return {
+        "devices": [
+            {"mac": mac, "name": d.name, "first_seen": d.first_seen and d.first_seen.isoformat()}
+            for mac, d in found.items()
+        ]
+    }
+
+
+WIFI = (
+    ExtrasDescription[dict](
+        key="phones",
+        name="Phones on Wi-Fi",
+        icon="mdi:cellphone-wireless",
+        entity_category=None,
+        value=lambda d: None if (found := phones(d)) is None else len(found),
+        attributes=_phone_list,
+    ),
+)
+
+
 def _app_sensors(app: int, name: str, mac: str | None = None) -> list[ExtrasDescription]:
     """Traffic of one app: of every device together, or of a single one."""
 
@@ -308,6 +333,7 @@ async def async_setup_entry(
             (data.blocked, BLOCKED),
             (data.log, LOG),
             (data.warnings, WARNINGS),
+            (data.wifi, WIFI),
         )
         for description in descriptions
     )
@@ -343,16 +369,15 @@ async def async_setup_entry(
     follow(
         data.dashboard, lambda d: [ExtrasSensor(entry, data.dashboard, x) for x in _band_sensors(d)]
     )
-    if data.wifi:
-        follow(
-            data.wifi,
-            lambda d: [
-                WifiSensor(entry, data.wifi, x, mac, d[mac].name)
-                for mac in entry.options[CONF_WIFI_DEVICES]
-                if mac in d
-                for x in _wifi_sensors(mac)
-            ],
-        )
+    follow(
+        data.wifi,
+        lambda d: [
+            WifiSensor(entry, data.wifi, x, mac, d[mac].name)
+            for mac in entry.options.get(CONF_WIFI_DEVICES, [])
+            if mac in d
+            for x in _wifi_sensors(mac)
+        ],
+    )
 
 
 class ExtrasSensor(CoordinatorEntity[ExtrasCoordinator], SensorEntity):

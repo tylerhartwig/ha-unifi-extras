@@ -59,7 +59,7 @@ class ExtrasData:
     versions: ExtrasCoordinator[Versions]
     check: ExtrasCoordinator[ApiCheck]
     apps: ExtrasCoordinator[dict[int, AppRate | None]] | None
-    wifi: ExtrasCoordinator[dict[str, WifiDevice]] | None
+    wifi: ExtrasCoordinator[dict[str, WifiDevice]]
     health: ExtrasCoordinator[Health]
     dashboard: ExtrasCoordinator[Dashboard]
     blocked: ExtrasCoordinator[Blocked]

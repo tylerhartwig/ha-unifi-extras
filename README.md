@@ -22,6 +22,7 @@ Then choose apps and devices under *Configure*.
 | *App* download / upload | For each selected app, all devices together, in kbit/s from the device's side. Attribute `devices`: who is using it. | 15 s |
 | *App* download / upload, per device | Optional, for selected devices. Shown on the device's own page. | 15 s |
 | Wi-Fi experience, signal, retries | For selected Wi-Fi devices; unavailable while the device is away | 1 min |
+| Phones on Wi-Fi | How many phones are connected, going by the console's own device recognition. Attribute `devices`: address, name and when it was first seen. | 1 min |
 | Internet availability | Last 24 h. Also per monitor (disabled by default). | 1 min |
 | Internet packet loss, peak latency | Latest 5-minute block | 2 min |
 | Wi-Fi airtime and interference | Per band, last 15 minutes | 2 min |
@@ -81,7 +82,7 @@ Observed on UniFi Network 11.1.65 (UDR7), December 2026.
 | Name | Observed behaviour |
 |---|---|
 | `app_usage` | Per device and app. Totals refresh about every 30-45 s, and a 60 MB test download showed up after about 30 s. Totals for a window with a fixed start only grow, so differences give a rate. Windows start at a 5-minute block, but **longer than 60 minutes they start at the full hour**: a fixed start then suddenly counts more. `activity_seconds` is the console's own estimate and is sometimes missing. |
-| `clients` | Byte counters refresh together with `app_usage`. |
+| `clients` | Byte counters refresh together with `app_usage`. `dev_family` says what a device is (9 and 12 phones, 10 tablet, 11 watch, 13 laptop); the exact model can be wrong (a Pixel 10 shows as a Pixel 9). |
 | `health` | `uptime_stats.WAN` has latency and 24-hour availability for each monitor. |
 | `dashboard` | 5-minute history. Always pass a window: the default response is about 480 KB. |
 | `blocked_flows` | Only blocked connections were logged here, so it says nothing about app use. |

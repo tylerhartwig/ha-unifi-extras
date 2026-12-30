@@ -76,6 +76,16 @@ class FakeConsole:
                         "satisfaction": 98,
                         "signal": -50,
                         "wifi_tx_retries_percentage": 4.2,
+                        "dev_family": 13,
+                        "first_seen": 1_700_000_000,
+                    },
+                    {
+                        "mac": PHONE,
+                        "hostname": "phone",
+                        "satisfaction": None,  # as seen on a device that just joined
+                        "signal": -60,
+                        "dev_family": 9,
+                        "first_seen": 1_700_000_000,
                     },
                     {"mac": "02:00:00:00:00:09", "hostname": "nas", "is_wired": True},
                 ]

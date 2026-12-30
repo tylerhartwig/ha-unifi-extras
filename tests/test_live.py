@@ -153,8 +153,9 @@ async def test_wifi_values_are_in_range(real):
     wifi = [x for x in (await real.fetch("clients"))["data"] if not x.get("is_wired")]
     if not wifi:
         pytest.skip("no Wi-Fi devices online")
-    assert all(-1 <= x.get("satisfaction", -1) <= 100 for x in wifi)
+    assert all(-1 <= s <= 100 for x in wifi if (s := x.get("satisfaction")) is not None)
     assert all(-120 < x["signal"] < 0 for x in wifi if "signal" in x)
+    assert all(0 < x["first_seen"] <= time.time() for x in wifi)  # in seconds
 
 
 async def test_flow_log_holds_only_blocked_connections(real):
